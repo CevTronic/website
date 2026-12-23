@@ -3,60 +3,424 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CevTronic – Coming soon</title>
-<meta name="description" content="CevTronic – Smarthome, Netzwerk, 3D-Druck und Support. Bald online.">
+<title>CevTronic – Smarthome mit Loxone, Automatisierung, Netzwerk &amp; 3D-Druck</title>
+<meta name="description" content="CevTronic aus Sailauf: Smarthome und Gebäudeautomation mit Loxone und Funk, Netzwerke mit UniFi, 3D-Druck sowie DIY-Beratung, Funktechnik und Remote-Support.">
 <meta name="robots" content="index,follow">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#070B16">
 <link rel="icon" href="assets/zeichen.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/InterDisplay-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/cs.css">
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div class="bar" aria-hidden="true"></div>
-<main class="screen" id="screen">
-  <svg class="htraces" id="htraces" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-  <canvas class="hlive" id="hlive" aria-hidden="true"></canvas>
-  <div class="light"></div>
-  <div class="content" id="content">
-    <svg class="hmark" id="hmark" viewBox="0 0 100 100" role="img" aria-label="CevTronic Bildzeichen">
-      <defs>
-        <linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
-        <clipPath id="ci"><circle cx="50" cy="50" r="27"/></clipPath>
-      </defs>
-      <g clip-path="url(#ci)" opacity=".55" stroke="#22D3EE" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <path class="d k1" pathLength="1" d="M24 62 H33 L39 68 H58"/>
-        <path class="d k1" pathLength="1" d="M30 26 V38 L35 43"/>
-        <path class="d k1" pathLength="1" d="M63 28 V36 L69 42 H78"/>
-        <path class="d k1" pathLength="1" d="M22 47 H29"/>
-        <path class="d k1" pathLength="1" d="M65 58 H78"/>
-        <path class="d k1" pathLength="1" d="M44 73 V80"/>
-        <path class="d k1" pathLength="1" d="M60 74 L64 78 H72"/>
-      </g>
-      <g fill="#22D3EE" opacity="0" id="kdots">
-        <circle cx="58" cy="68" r="1.7"/><circle cx="30" cy="26" r="1.7"/><circle cx="35" cy="43" r="1.7"/><circle cx="78" cy="42" r="1.7"/><circle cx="29" cy="47" r="1.7"/><circle cx="65" cy="58" r="1.7"/><circle cx="44" cy="73" r="1.7"/><circle cx="64" cy="78" r="1.7"/><circle cx="33" cy="62" r="1.7"/>
-      </g>
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path class="d k2" pathLength="1" d="M74.04 25.96 A34 34 0 1 0 74.04 74.04" stroke="url(#ga)" stroke-width="9"/>
-        <path class="d k3" pathLength="1" d="M74.04 25.96 L80 20 H85" stroke="#E2E8F0" stroke-width="3"/>
-        <path class="d k3" pathLength="1" d="M74.04 74.04 L80 80 H85" stroke="#E2E8F0" stroke-width="3"/>
-        <circle class="d k4" pathLength="1" cx="89.5" cy="20" r="4.5" stroke="#E2E8F0" stroke-width="3"/>
-        <circle class="d k4" pathLength="1" cx="89.5" cy="80" r="4.5" stroke="#E2E8F0" stroke-width="3"/>
-        <path class="d k5" pathLength="1" d="M36 49 L50 35 L64 49" stroke="#E2E8F0" stroke-width="6"/>
-      </g>
-      <rect id="kdia" x="46.5" y="52.5" width="7" height="7" rx="1.2" transform="rotate(45 50 56)" fill="url(#ga)" opacity="0"/>
-    </svg>
-    <h1 class="title" id="title"><span class="cev">CEV</span><span class="grad">TRONIC</span></h1>
-    <p class="soon" id="soon">Coming soon</p>
-    <div class="rule" id="rule" aria-hidden="true"></div>
-    <p class="contact" id="contact"><a href="https://www.instagram.com/cevtronic/" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6"/></svg>@cevtronic</a><a href="mailto:info@cevtronic.de"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>info@cevtronic.de</a><a href="tel:+4915146354276"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>+49 1514 6354276</a></p>
+<div class="spot" id="spot" aria-hidden="true"></div>
+<canvas class="bgtr" id="bgtr" aria-hidden="true"></canvas>
+
+<!-- gemeinsame Verläufe -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <a href="#hero" aria-label="CevTronic – nach oben"><img src="assets/logo.svg" width="616" height="140" alt="CevTronic"></a>
+  <ul>
+    <li><a href="#smarthome">Smarthome</a></li>
+    <li><a href="#netz">Netzwerk</a></li>
+    <li><a href="#support">DIY &amp; Support</a></li>
+  </ul>
+  <a class="cta" href="#wiz">Anfrage</a>
+</header>
+
+<main>
+
+<!-- ================= HERO: Logo aus Leiterbahnen ================= -->
+<section id="hero" class="scene" data-scene="hero" aria-label="Start">
+  <div class="stick">
+    <svg class="htraces" id="htraces" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <canvas class="hlive" id="hlive" aria-hidden="true"></canvas>
+    <div class="light"></div>
+        <div class="hcenter">
+      <svg class="hmark" id="hmark" viewBox="0 0 100 100" role="img" aria-label="CevTronic Bildzeichen">
+        <defs>
+          <linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+          <clipPath id="ci"><circle cx="50" cy="50" r="27"/></clipPath>
+        </defs>
+        <g clip-path="url(#ci)" opacity=".55" stroke="#22D3EE" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path class="d k1" pathLength="1" d="M24 62 H33 L39 68 H58"/>
+          <path class="d k1" pathLength="1" d="M30 26 V38 L35 43"/>
+          <path class="d k1" pathLength="1" d="M63 28 V36 L69 42 H78"/>
+          <path class="d k1" pathLength="1" d="M22 47 H29"/>
+          <path class="d k1" pathLength="1" d="M65 58 H78"/>
+          <path class="d k1" pathLength="1" d="M44 73 V80"/>
+          <path class="d k1" pathLength="1" d="M60 74 L64 78 H72"/>
+        </g>
+        <g fill="#22D3EE" opacity="0" id="kdots">
+          <circle cx="58" cy="68" r="1.7"/><circle cx="30" cy="26" r="1.7"/><circle cx="35" cy="43" r="1.7"/><circle cx="78" cy="42" r="1.7"/><circle cx="29" cy="47" r="1.7"/><circle cx="65" cy="58" r="1.7"/><circle cx="44" cy="73" r="1.7"/><circle cx="64" cy="78" r="1.7"/><circle cx="33" cy="62" r="1.7"/>
+        </g>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path class="d k2 glow" pathLength="1" d="M74.04 25.96 A34 34 0 1 0 74.04 74.04" stroke="url(#ga)" stroke-width="9"/>
+          <path class="d k3" pathLength="1" d="M74.04 25.96 L80 20 H85" stroke="#E2E8F0" stroke-width="3"/>
+          <path class="d k3" pathLength="1" d="M74.04 74.04 L80 80 H85" stroke="#E2E8F0" stroke-width="3"/>
+          <circle class="d k4" pathLength="1" cx="89.5" cy="20" r="4.5" stroke="#E2E8F0" stroke-width="3"/>
+          <circle class="d k4" pathLength="1" cx="89.5" cy="80" r="4.5" stroke="#E2E8F0" stroke-width="3"/>
+          <path class="d k5" pathLength="1" d="M36 49 L50 35 L64 49" stroke="#E2E8F0" stroke-width="6"/>
+        </g>
+        <rect id="kdia" x="46.5" y="52.5" width="7" height="7" rx="1.2" transform="rotate(45 50 56)" fill="url(#ga)" opacity="0"/>
+      </svg>
+      <h1 class="htitle brand" id="htitle"><span class="cev">CEV</span><span class="grad">TRONIC</span></h1>
+      <p class="hsub" id="hsub"><em class="tag">Technik, die mitdenkt.</em><br><span>Smarthome</span> · <span>Automatisierung</span><i class="sep"> · </i><br class="mbr"><span>Netzwerk</span> · <span>3D-Druck</span></p>
+    </div>
+    <div class="flash" id="flash"></div><div class="shock" id="shock"></div><div class="shock s2" id="shock2"></div>
+    <div class="vignette"></div>
+    <a class="cue" id="cue" href="#statement">Scrollen<i aria-hidden="true"></i></a>
   </div>
-  <div class="flash"></div><div class="shock"></div><div class="shock s2"></div>
-  <div class="vignette"></div>
+</section>
+
+<!-- ================= STATEMENT ================= -->
+<section id="statement" aria-label="Leitsatz">
+  <div class="stmt">
+    <p class="words" id="words" data-hl="smartes,zuverlässig,verständlich.">Ihr Ansprechpartner für ein smartes Zuhause – zuverlässig geplant und verständlich erklärt.</p>
+  </div>
+</section>
+
+<!-- ================= LAUFBAND ================= -->
+<section id="band" aria-hidden="true">
+  <div class="row r1" id="r1"><span>LOXONE · SMARTHOME · AUTOMATISIERUNG · LOXONE · NETZWERK · UNIFI · 3D-DRUCK · FUNKTECHNIK · LOXONE · SMARTHOME · AUTOMATISIERUNG · LOXONE · NETZWERK · UNIFI · 3D-DRUCK · FUNKTECHNIK · LOXONE · SMARTHOME · AUTOMATISIERUNG · LOXONE · NETZWERK · UNIFI · 3D-DRUCK · FUNKTECHNIK · </span></div>
+  <div class="row r2" id="r2"><span>LICHT · KLIMA · SICHERHEIT · WLAN · PROTOTYPEN · REMOTE-SUPPORT · AUTOMATION · LICHT · KLIMA · SICHERHEIT · WLAN · PROTOTYPEN · REMOTE-SUPPORT · AUTOMATION · LICHT · KLIMA · SICHERHEIT · WLAN · PROTOTYPEN · REMOTE-SUPPORT · AUTOMATION · </span></div>
+</section>
+
+<!-- ================= SMARTHOME: Haus füllt sich ================= -->
+<section id="smarthome" class="scene" data-scene="house" aria-labelledby="sh-h">
+  <div class="stick">
+    <div class="sky day" id="skyday"></div><div class="sky night" id="skynight"></div>
+    <div class="split">
+      <div class="txt">
+        <p class="eyebrow">Smarthome &amp; Gebäudeautomation</p>
+        <h2 class="big" id="sh-h">Ihr Zuhause,<br><span class="grad">Raum für Raum</span> smart.</h2>
+        <div class="hmode" id="hmode" role="group" aria-label="Ansicht wählen"><button type="button" aria-pressed="true">Haus erleben</button><button type="button" aria-pressed="false">Selbst planen</button></div>
+        <div class="steps" id="hsteps">
+          <div class="step"><span class="n">01</span><h3>Planung</h3><p>Wir schauen uns gemeinsam an, was Ihr Haus können soll – vom einzelnen Raum bis zum ganzen Gebäude.</p></div>
+          <div class="step"><span class="n">02</span><h3>Licht</h3><p>Szenen für Abend, Kino oder Urlaub. Licht, das sich nach Tageszeit und Anwesenheit richtet.</p></div>
+          <div class="step"><span class="n">03</span><h3>Beschattung</h3><p>Abends fahren die Rollläden von selbst ganz herunter. Tagsüber richten sie sich nach Sonne und Wetter.</p></div>
+          <div class="step"><span class="n">04</span><h3>Raumklima</h3><p>Einzelraumregelung, die nur heizt, wo und wann es nötig ist.</p></div>
+          <div class="step"><span class="n">05</span><h3>Sicherheit</h3><p>Fensterkontakte, Bewegungsmelder und Türschloss im Blick – mit Meldung aufs Handy.</p></div>
+          <div class="step"><span class="n">06</span><h3>Alles in einer App</h3><p>Loxone als Herz des Hauses: eine Zentrale, eine App, alles verbunden.</p></div>
+          <div class="step"><span class="n">07</span><h3>Abwesend</h3><p>Morgens fahren Sie los, das Haus passt auf: Licht aus, Rollläden zu, Tür verriegelt, Haus gesichert.</p></div>
+          <div class="step"><span class="n">08</span><h3>Anwesend</h3><p>Nachmittags kommen Sie heim, das Haus erwacht: Garage auf, Tür entriegelt, Rollläden hoch, Wärme an.</p></div>
+        </div>
+        <div class="hctl"><div class="hfn" id="hdots" role="group" aria-label="Funktion im Haus abspielen"><button type="button" aria-pressed="false">Planung<i></i></button><button type="button" aria-pressed="false">Licht<i></i></button><button type="button" aria-pressed="false">Beschattung<i></i></button><button type="button" aria-pressed="false">Raumklima<i></i></button><button type="button" aria-pressed="false">Sicherheit<i></i></button><button type="button" aria-pressed="false">App<i></i></button><button type="button" aria-pressed="false">Abwesend<i></i></button><button type="button" aria-pressed="false">Anwesend<i></i></button></div><button class="replay" id="hreplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M7.5 2.5v4.4h4.4"/></svg><b>Nochmal<span> abspielen</span></b></button></div>
+        <div class="plan" id="planer">
+          <div class="plrooms" id="plrooms" role="group" aria-label="Raum wählen"></div>
+          <p class="plq" id="plq"></p>
+          <div class="plwish" id="plwish" role="group" aria-labelledby="plq"></div>
+          <div class="plgo"><button class="btn pri" id="plgo" type="button" disabled>Mit diesem Plan anfragen</button><p class="plsum" id="plsum" aria-live="polite"></p></div>
+        </div>
+        <p class="retro">Kein Umbau geplant? <a href="#wiz" data-topic="Smarthome" data-wish="Nachrüsten per Funk">Nachrüsten per Funk</a></p>
+        <p class="legal">Elektroinstallationen führt ein eingetragener Fachbetrieb aus.</p>
+      </div>
+      <div class="stage">
+        <svg class="house" id="house" viewBox="40 40 690 480" role="img" aria-label="Haus-Querschnitt, das sich Schritt für Schritt mit Smarthome-Funktionen füllt">
+          <defs>
+            <radialGradient id="warm" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#FBBF24" stop-opacity=".55"/><stop offset=".6" stop-color="#FBBF24" stop-opacity=".08"/><stop offset="1" stop-color="#FBBF24" stop-opacity="0"/></radialGradient>
+            <radialGradient id="cone" cx="0" cy="0" r="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".45"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+            <radialGradient id="sunG"><stop offset="0" stop-color="#FDE68A"/><stop offset=".45" stop-color="#FBBF24"/><stop offset="1" stop-color="#F97316" stop-opacity="0"/></radialGradient>
+            <linearGradient id="beam"><stop offset="0" stop-color="#FDE68A" stop-opacity=".75"/><stop offset="1" stop-color="#FDE68A" stop-opacity="0"/></linearGradient>
+            <pattern id="slats" width="8" height="6" patternUnits="userSpaceOnUse"><rect width="8" height="6" fill="#94A3B8"/><rect y="4.6" width="8" height="1.4" fill="#475569"/></pattern>
+          </defs>
+          <g id="sky">
+            <circle id="sun" cx="500" cy="60" r="24" fill="url(#sunG)"/>
+            <g id="stars" opacity="0"><circle cx="148" cy="112" r="1.2" style="animation-delay:2.75s"/><circle cx="145" cy="37" r="1.6" style="animation-delay:2.22s"/><circle cx="399" cy="20" r="0.8" style="animation-delay:0.90s"/><circle cx="28" cy="174" r="1.6" style="animation-delay:1.78s"/><circle cx="544" cy="82" r="1.6" style="animation-delay:1.18s"/><circle cx="475" cy="93" r="1" style="animation-delay:2.64s"/><circle cx="67" cy="34" r="1" style="animation-delay:0.77s"/><circle cx="506" cy="89" r="1.6" style="animation-delay:1.72s"/><circle cx="145" cy="73" r="0.8" style="animation-delay:2.57s"/><circle cx="585" cy="137" r="1" style="animation-delay:2.10s"/><circle cx="342" cy="28" r="1" style="animation-delay:1.90s"/><circle cx="583" cy="59" r="0.8" style="animation-delay:0.19s"/><circle cx="61" cy="162" r="1.6" style="animation-delay:2.69s"/><circle cx="22" cy="90" r="1.6" style="animation-delay:2.62s"/><circle cx="36" cy="126" r="0.8" style="animation-delay:1.13s"/><circle cx="545" cy="62" r="1" style="animation-delay:3.00s"/><circle cx="190" cy="23" r="0.8" style="animation-delay:2.85s"/><circle cx="573" cy="64" r="1.2" style="animation-delay:0.47s"/><circle cx="35" cy="175" r="1.2" style="animation-delay:1.08s"/><circle cx="405" cy="28" r="1.2" style="animation-delay:1.29s"/><circle cx="428" cy="54" r="1.2" style="animation-delay:1.31s"/><circle cx="160" cy="66" r="1.2" style="animation-delay:0.03s"/><circle cx="22" cy="126" r="1" style="animation-delay:0.18s"/><circle cx="404" cy="76" r="1.2" style="animation-delay:2.21s"/><circle cx="23" cy="20" r="0.8" style="animation-delay:2.89s"/><circle cx="156" cy="96" r="1.2" style="animation-delay:0.53s"/><circle cx="499" cy="59" r="1.6" style="animation-delay:0.31s"/><circle cx="407" cy="33" r="1" style="animation-delay:1.96s"/><circle cx="166" cy="71" r="1.6" style="animation-delay:1.95s"/><circle cx="66" cy="123" r="1.2" style="animation-delay:2.02s"/><circle cx="567" cy="23" r="1" style="animation-delay:2.65s"/><circle cx="272" cy="51" r="0.8" style="animation-delay:0.10s"/><circle cx="565" cy="69" r="1" style="animation-delay:2.59s"/><circle cx="60" cy="127" r="1" style="animation-delay:1.26s"/></g>
+            <g id="moon" opacity="0"><circle cx="86" cy="64" r="16" fill="#E2E8F0"/><circle cx="94" cy="58" r="14" fill="#0B1020"/></g>
+          </g>
+          <!-- Raumflächen -->
+          <g id="rooms">
+            <rect class="room" x="100" y="175" width="200" height="130"/>
+            <rect class="room" x="300" y="175" width="200" height="130"/>
+            <rect class="room" x="100" y="305" width="230" height="140"/>
+            <rect class="room" x="330" y="305" width="170" height="140"/>
+            <rect class="room" x="100" y="445" width="400" height="55"/>
+            <rect class="room" x="500" y="360" width="118" height="85"/>
+          </g>
+          <!-- Lichtkegel -->
+          <g id="glows">
+            <path class="glow" d="M100 186 H300 V305 H100Z"/>
+            <path class="glow" d="M300 186 H500 V305 H300Z"/>
+            <path class="glow" d="M100 316 H330 V445 H100Z"/>
+            <path class="glow" d="M330 316 H500 V445 H330Z"/>
+          </g>
+          <!-- Fenster + Rollläden -->
+          <g id="wins">
+            <rect class="win" x="140" y="212" width="64" height="54"/>
+            <rect class="win" x="410" y="212" width="54" height="54"/>
+            <rect class="win" x="126" y="345" width="84" height="62"/>
+            <rect class="win" x="350" y="345" width="56" height="54"/>
+          </g>
+          <g id="blinds">
+            <rect class="blind" x="140" y="212" width="64" height="0"/>
+            <rect class="blind" x="410" y="212" width="54" height="0"/>
+            <rect class="blind" x="126" y="345" width="84" height="0"/>
+            <rect class="blind" x="350" y="345" width="56" height="0"/>
+          </g>
+          <!-- Wände (zeichnen sich) -->
+          <g id="walls">
+            <path class="wall out d" pathLength="1" d="M70 186 L300 58 L530 186"/>
+            <path class="wall out d" pathLength="1" d="M100 170 V500 H500 V170"/>
+            <path class="wall d" pathLength="1" d="M100 305 H500"/>
+            <path class="wall d" pathLength="1" d="M100 445 H500"/>
+            <path class="wall d" pathLength="1" d="M300 175 V305"/>
+            <path class="wall d" pathLength="1" d="M330 305 V445"/>
+            <path class="wall d" pathLength="1" d="M260 445 V500"/>
+            <path class="ground d" pathLength="1" d="M30 445 H100 M500 445 H728"/>
+            <path class="wall out d" pathLength="1" d="M500 360 H622 V372"/>
+            <path class="wall d" pathLength="1" d="M470 445 V378 H500"/>
+          </g>
+          <!-- Räume im Planer -->
+          <g id="zones" aria-hidden="true">
+            <path data-r="Schlafzimmer" d="M100 175 H300 V305 H100Z"/>
+            <path data-r="Bad" d="M300 175 H500 V305 H300Z"/>
+            <path data-r="Wohnzimmer" d="M100 305 H330 V445 H100Z"/>
+            <path data-r="Küche" d="M330 305 H500 V378 H470 V445 H330Z"/>
+            <path data-r="Eingang" d="M470 378 H500 V445 H470Z"/>
+            <path data-r="Außen" d="M500 360 H728 V445 H500Z"/>
+          </g>
+          <!-- Raumnamen -->
+          <g class="lbl" id="lbls" opacity="0">
+            <text x="112" y="296">Schlafen</text><text x="312" y="296">Bad</text>
+            <text x="112" y="436">Wohnen</text><text x="342" y="436">Küche</text>
+            <text x="272" y="492">Keller</text><text x="512" y="381">Garage</text>
+          </g>
+          <!-- Lampen -->
+          <g id="lamps">
+            <g class="lamp"><line x1="200" y1="175" x2="200" y2="186"/><circle cx="200" cy="189" r="5"/></g>
+            <g class="lamp"><line x1="400" y1="175" x2="400" y2="186"/><circle cx="400" cy="189" r="5"/></g>
+            <g class="lamp"><line x1="215" y1="305" x2="215" y2="316"/><circle cx="215" cy="319" r="5"/></g>
+            <g class="lamp"><line x1="415" y1="305" x2="415" y2="316"/><circle cx="415" cy="319" r="5"/></g>
+          </g>
+          <!-- Temperaturen -->
+          <g id="temps">
+            <path class="heat" d="M246 268 q4 -6 0 -12 q-4 -6 0 -12 M256 268 q4 -6 0 -12 q-4 -6 0 -12"/>
+            <path class="heat" d="M352 268 q4 -6 0 -12 q-4 -6 0 -12 M362 268 q4 -6 0 -12 q-4 -6 0 -12"/>
+            <path class="heat" d="M262 410 q4 -6 0 -12 q-4 -6 0 -12 M272 410 q4 -6 0 -12 q-4 -6 0 -12"/>
+            <path class="heat" d="M432 400 q4 -6 0 -12 q-4 -6 0 -12 M442 400 q4 -6 0 -12 q-4 -6 0 -12"/>
+            <text class="temp" x="232" y="232" data-to="19.0">17,0°</text>
+            <text class="temp" x="340" y="232" data-to="23.0">17,0°</text>
+            <text class="temp" x="250" y="372" data-to="21.5">17,0°</text>
+            <text class="temp" x="424" y="372" data-to="20.5">17,0°</text>
+          </g>
+          <!-- Sicherheit -->
+          <g id="sec" class="sec">
+            <path class="cone" d="M326 318 L250 360 A90 90 0 0 0 296 430 Z"/>
+            <circle cx="326" cy="318" r="4" fill="#E2E8F0"/>
+            <circle class="contact" cx="172" cy="208" r="4"/>
+            <circle class="contact" cx="437" cy="208" r="4"/>
+            <circle class="contact" cx="168" cy="341" r="4"/>
+            <circle class="contact" cx="378" cy="341" r="4"/>
+            <g transform="translate(476 396)">
+              <rect x="-1" y="-1" width="20" height="15" rx="3" fill="#0F172A" stroke="#94A3B8" stroke-width="1.6"/>
+              <path class="lock" id="lockbow" d="M4 -1 V-6 a5 5 0 0 1 10 0 V-3"/>
+            </g>
+          </g>
+          <!-- Auto, Garagentor, Alarmschild -->
+          <g id="car" opacity="0"><g id="carin">
+            <path id="beamp" d="M84 13 L176 -2 V31 L84 21Z" fill="url(#beam)" opacity="0"/>
+            <path class="carb" d="M2 25 V15 q1 -4 6 -5 l9 -2 l11 -8 h23 l13 9 l14 2 q6 1 6 6 v8 z"/>
+            <path class="carw" d="M22 9 L30 3 H39 V9Z M43 3 H50 L58 9 H43Z"/>
+            <circle class="carr" cx="18" cy="25" r="6.5"/><circle class="carr" cx="66" cy="25" r="6.5"/>
+          </g></g>
+          <line id="gate" x1="618" x2="618" y1="372" y2="445" opacity="0"/>
+          <g id="shield" opacity="0"><path d="M300 96 l27 10 v19 q0 20 -27 32 q-27 -12 -27 -32 v-19z"/><path class="ck" d="M288 127 l9 9 l16 -18"/></g>
+          <!-- Technikschrank -->
+          <g id="central" opacity="0">
+            <rect class="cab" x="118" y="455" width="78" height="38" rx="3"/>
+            <rect x="126" y="463" width="40" height="8" rx="1.5" fill="#1E293B"/>
+            <rect x="126" y="476" width="62" height="8" rx="1.5" fill="#1E293B"/>
+            <circle class="led" cx="176" cy="467" r="2.6"/><circle class="led" cx="184" cy="467" r="2.6"/>
+          </g>
+        </svg>
+        <div class="app on" id="app" aria-hidden="true">
+          <b>Zuhause</b>
+          <div>Licht <em></em></div>
+          <div>Rollläden <em></em></div>
+          <div>Wohnen <em></em></div>
+          <div>Haustür <em></em></div>
+          <div>Gesichert <em></em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NETZWERK ================= -->
+<section id="netz" class="scene" data-scene="net" aria-labelledby="net-h">
+  <div class="stick">
+    <div class="split rev">
+      <div class="txt">
+        <p class="eyebrow">IT &amp; Netzwerk</p>
+        <h2 class="big" id="net-h">Ein Netz, auf das<br><span class="grad">Verlass ist.</span></h2>
+        <div class="steps" id="nsteps">
+          <div class="step"><span class="n">01</span><h3>Planung</h3><p>Wir schauen gemeinsam, wo Sie gutes Netz brauchen, und planen Router und WLAN-Sender passend zu Ihrem Haus.</p></div>
+          <div class="step"><span class="n">02</span><h3>Zentrale</h3><p>Router, Switch und Datenspeicher sitzen ordentlich an einem Platz, am liebsten mit UniFi.</p></div>
+          <div class="step"><span class="n">03</span><h3>WLAN überall</h3><p>Vom Dachgeschoss bis in den Garten. Ihr Handy wechselt unterwegs von selbst zum passenden Sender.</p></div>
+          <div class="step"><span class="n">04</span><h3>Alles verbunden</h3><p>Fernseher, Laptop, Drucker und Datenspeicher: sauber eingebunden und schnell erreichbar.</p></div>
+          <div class="step"><span class="n">05</span><h3>Kameras</h3><p>Sie sehen, was auf Ihrem Grundstück passiert. Die Aufnahmen bleiben auf Wunsch bei Ihnen im Haus.</p></div>
+          <div class="step"><span class="n">06</span><h3>Getrennte Netze</h3><p>Gäste und Smarthome bekommen ihr eigenes Netz. So bleiben Ihre privaten Geräte unter sich.</p></div>
+          <div class="step"><span class="n">07</span><h3>Schutz von außen</h3><p>Die Firewall prüft, was aus dem Internet kommt. Sie blockt unerwünschte Zugriffe.</p></div>
+          <div class="step"><span class="n">08</span><h3>Alles im Blick</h3><p>Eine Übersicht zeigt, was verbunden ist. Und wenn etwas hakt, helfe ich Ihnen aus der Ferne.</p></div>
+        </div>
+        <div class="hctl"><div class="hfn" id="ndots" role="group" aria-label="Funktion im Netzwerk abspielen"><button type="button" aria-pressed="false">Planung<i></i></button><button type="button" aria-pressed="false">Zentrale<i></i></button><button type="button" aria-pressed="false">WLAN<i></i></button><button type="button" aria-pressed="false">Geräte<i></i></button><button type="button" aria-pressed="false">Kameras<i></i></button><button type="button" aria-pressed="false">Netze<i></i></button><button type="button" aria-pressed="false">Schutz<i></i></button><button type="button" aria-pressed="false">Überblick<i></i></button></div></div>
+        <p class="retro">Das WLAN hakt? <a href="#wiz" data-topic="Netzwerk">Netzwerk anfragen</a></p>
+      </div>
+      <div class="stage">
+        <svg class="house net" id="net" viewBox="60 40 700 480" role="img" aria-label="Haus mit Garten, in dem Schritt für Schritt ein Heimnetz entsteht">
+          <defs>
+            <radialGradient id="wave"><stop offset="0" stop-color="#22D3EE" stop-opacity=".34"/><stop offset=".6" stop-color="#22D3EE" stop-opacity=".1"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+            <radialGradient id="ncone" gradientUnits="userSpaceOnUse" cx="508" cy="198" r="270"><stop offset="0" stop-color="#22D3EE" stop-opacity=".42"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".04"/></radialGradient>
+          </defs>
+          <g id="nrooms">
+            <rect class="room" x="100" y="175" width="400" height="270"/><rect class="room" x="100" y="445" width="400" height="55"/>
+          </g>
+          <g id="nwaves">
+            <circle cx="200" cy="184" r="150" fill="url(#wave)"/><circle cx="400" cy="314" r="150" fill="url(#wave)"/><circle cx="506" cy="330" r="200" fill="url(#wave)"/>
+          </g>
+          <path id="ncam" d="M508 198 L560 445 H745 L700 330Z" fill="url(#ncone)" opacity="0"/>
+          <g id="nwalls">
+            <path class="wall out d" pathLength="1" d="M70 186 L300 58 L530 186"/>
+            <path class="wall out d" pathLength="1" d="M100 170 V500 H500 V170"/>
+            <path class="wall d" pathLength="1" d="M100 175 H500"/>
+            <path class="wall d" pathLength="1" d="M100 305 H500"/>
+            <path class="wall d" pathLength="1" d="M100 445 H500"/>
+            <path class="wall d" pathLength="1" d="M300 175 V445"/>
+            <path class="ground d" pathLength="1" d="M60 445 H100 M500 445 H760"/>
+            <path class="ground d" pathLength="1" d="M716 445 V398 M716 410 l-9 -9 M716 402 C690 404 686 372 702 366 C700 344 734 344 732 366 C748 372 744 404 716 402"/>
+          </g>
+          <g class="lbl" id="nlbls" opacity="0">
+            <text x="112" y="196">Arbeiten</text><text x="312" y="196">Schlafen</text><text x="112" y="326">Wohnen</text><text x="312" y="326">Küche</text><text x="112" y="492">Keller</text><text x="566" y="463">Garten</text>
+          </g>
+          <!-- geplante Plätze -->
+          <g id="nghost" opacity="0"><circle cx="200" cy="184" r="15"/><circle cx="400" cy="314" r="15"/><circle cx="506" cy="330" r="15"/><rect x="258" y="450" width="84" height="45" rx="6"/></g>
+          <!-- Leitungen liegen genau in Wänden und Decken -->
+          <g id="ncab">
+            <path pathLength="1" d="M748 475 H338"/>
+            <path pathLength="1" d="M300 455 V175 H200"/>
+            <path pathLength="1" d="M300 455 V305 H400"/>
+            <path pathLength="1" d="M300 455 V305 H500 V330"/>
+            <path pathLength="1" d="M300 455 V445 H190 V428"/>
+            <path pathLength="1" d="M300 455 V175 H500 V196"/>
+          </g>
+          <g id="npk"></g>
+          <text class="nt" id="nint" x="744" y="466" opacity="0">Internet</text>
+          <!-- Zentrale -->
+          <g id="nrack" opacity="0">
+            <rect class="cab" x="262" y="453" width="76" height="40" rx="4"/>
+            <rect x="268" y="458" width="64" height="8" rx="1.5" fill="#1E293B"/><rect x="268" y="469" width="64" height="8" rx="1.5" fill="#1E293B"/><rect x="268" y="480" width="64" height="8" rx="1.5" fill="#1E293B"/>
+            <circle class="led" cx="274" cy="462" r="2.2"/><circle class="led" cx="281" cy="462" r="2.2"/><circle class="led" cx="274" cy="473" r="2.2"/><circle class="led" cx="281" cy="473" r="2.2"/><circle class="led" cx="288" cy="473" r="2.2"/><circle class="led" cx="274" cy="484" r="2.2"/>
+          </g>
+          <!-- Geräte -->
+          <g id="ndev">
+            <g class="dv"><path class="fu" d="M145 445 V428 H235 V445"/><rect x="152" y="376" width="76" height="46" rx="3"/><path d="M182 428 H198 M190 422 V428"/></g>
+            <g class="dv"><path class="fu" d="M122 305 V268 M206 305 V268 M116 268 H212"/><rect x="140" y="238" width="42" height="26" rx="3"/><path d="M134 267 H188"/></g>
+            <g class="dv"><path class="fu" d="M244 305 V282 H290 V305"/><rect x="248" y="262" width="38" height="20" rx="3"/><path d="M256 262 V252 H278 V262 M256 274 H278"/></g>
+            <g class="dv"><path class="fu" d="M322 445 V408 M392 445 V408 M316 408 H398"/><rect x="340" y="380" width="34" height="24" rx="3"/><path d="M354 404 H360"/></g>
+            <g class="dv sm"><path d="M400 175 V190"/><circle cx="400" cy="197" r="7"/></g>
+            <g class="dv sm"><rect x="446" y="216" width="22" height="22" rx="6"/><path d="M457 222 V228"/></g>
+          </g>
+          <!-- WLAN-Sender -->
+          <g id="naps"><g class="ap"><rect x="184" y="176" width="32" height="9" rx="4.5"/></g><g class="ap"><rect x="384" y="306" width="32" height="9" rx="4.5"/></g><g class="ap"><rect x="501" y="316" width="9" height="30" rx="4.5"/></g></g>
+          <!-- Kamera, erkannte Person -->
+          <g id="ncamb" opacity="0"><path d="M500 194 H508"/><rect x="506" y="188" width="24" height="13" rx="4" transform="rotate(28 508 194)"/></g>
+          <!-- Personen mit Handy -->
+          <g id="nme" opacity="0"><circle class="hd" cx="0" cy="-52" r="8"/><path class="bd" d="M-9 -14 V-30 a9 9 0 0 1 18 0 V-14 M-4 0 V-20 M4 0 V-20"/><rect class="ph" x="10" y="-36" width="8" height="14" rx="2"/><g id="nsig"><path d="M22 -38 v-4"/><path d="M27 -38 v-8"/><path d="M32 -38 v-12"/><path d="M37 -38 v-16"/></g><path id="nbox" d="M-20 -58 V-68 H-10 M34 -68 H44 V-58 M44 -4 V6 H34 M-10 6 H-20 V-4" opacity="0"/></g>
+          <g id="nguest" class="dv" transform="translate(455 445)"><circle cx="0" cy="-52" r="8"/><path d="M-9 -14 V-30 a9 9 0 0 1 18 0 V-14 M-4 0 V-20 M4 0 V-20"/><rect x="-19" y="-36" width="8" height="14" rx="2"/></g>
+          <g id="nleg" opacity="0"><g transform="translate(0 40)"><circle cx="566" cy="246" r="5" fill="#22D3EE"/><text x="580" y="251">Privat</text><circle cx="566" cy="272" r="5" fill="#A78BFA"/><text x="580" y="277">Smarthome</text><circle cx="566" cy="298" r="5" fill="#FBBF24"/><text x="580" y="303">Gäste</text></g></g>
+          <!-- Schutz -->
+          <g id="nbad"><circle r="5"/><circle r="5"/><circle r="5"/></g>
+          <g id="nshield" opacity="0"><path d="M522 452 l17 6 v14 q0 14 -17 22 q-17 -8 -17 -22 v-14z"/><path class="ck" d="M514 472 l6 6 l10 -12"/></g>
+        </svg>
+        <div class="app on" id="napp" aria-hidden="true">
+          <b>Offline</b>
+          <div>WLAN <em></em></div>
+          <div>Geräte <em></em></div>
+          <div>Kamera <em></em></div>
+          <div>Netze <em></em></div>
+          <div>Blockiert <em></em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIY / SUPPORT ================= -->
+<section id="support" class="section" aria-labelledby="sup-h">
+  <div class="suphead rv">
+        <p class="eyebrow">DIY-Beratung &amp; Remote-Support</p>
+        <h2 class="big" id="sup-h">Sie bauen selbst?<br><span class="grad">Ich helfe weiter.</span></h2>
+        <p class="lead">Für alle, die ihr Smarthome selbst in die Hand nehmen: Beratung, Fehlersuche und Hilfe – vor Ort oder bequem aus der Ferne.</p>
+  </div>
+  <div class="cards sup">
+      
+      <article class="card rv">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20 L20 7 L34 20 M10 17 V33 H30 V17"/><circle cx="20" cy="24" r="3"/><path d="M20 27 V33 M17 21 L13 17 M23 21 L27 17"/></svg>
+      <h3>Smarthome</h3>
+      <p>Einrichtung, Programmierung und Visualisierung, zum Beispiel mit Loxone – so, dass Sie es später selbst pflegen können.</p>
+    </article>
+      <article class="card rv">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="26" r="2.5"/><path d="M20 28.5 V36 M13 19 a10 10 0 0 1 14 0 M8.5 14.5 a16 16 0 0 1 23 0 M4 10 a22 22 0 0 1 32 0"/></svg>
+      <h3>Funktechnik</h3>
+      <p>Funknetz, Reichweite und Störungen: Ich finde heraus, warum Geräte aus dem Netz fallen, und sorge für stabile Verbindungen.</p>
+    </article>
+      <article class="card rv">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="20" rx="3"/><path d="M14 33 H26 M20 28 V33 M15 18 L19 22 L26 14"/></svg>
+      <h3>Remote-Support</h3>
+      <p>Schnelle Hilfe aus der Ferne – ganz ohne Anfahrt.</p>
+    </article>
+  </div>
+  <p class="btns supgo"><a class="btn pri" href="#wiz" data-topic="Hilfe &amp; Support">Hilfe anfragen</a></p>
+</section>
+
+<!-- ================= ABLAUF ================= -->
+<section id="ablauf" class="section" aria-labelledby="fl-h" data-flow>
+  <div class="head rv">
+    <p class="eyebrow">So läuft es ab</p>
+    <h2 class="big" id="fl-h">In vier Schritten<br><span class="grad">zum Ergebnis.</span></h2>
+  </div>
+  <div class="flow" id="flow">
+    <div class="track"><i></i></div>
+    <div class="st"><small>01</small><h3>Anfrage</h3><p>Ein paar Klicks unten auf der Seite – per WhatsApp, Mail oder Telefon.</p></div>
+    <div class="st"><small>02</small><h3>Beratung</h3><p>Wir klären Wünsche, Bestand und Budget, gern direkt bei Ihnen.</p></div>
+    <div class="st"><small>03</small><h3>Umsetzung</h3><p>Einrichtung, Programmierung oder Druck – sauber dokumentiert.</p></div>
+    <div class="st"><small>04</small><h3>Support</h3><p>Auch danach erreichbar, wenn etwas angepasst werden soll.</p></div>
+  </div>
+  <p class="legal">Elektroinstallationen führt ein eingetragener Fachbetrieb aus.</p>
+</section>
+
+<!-- ================= KONTAKT ================= -->
+<section id="kontakt" aria-labelledby="ko-h">
+  <div class="rv">
+    <p class="eyebrow">Kontakt</p>
+    <h2 class="big" id="ko-h">Lassen Sie uns über Ihr <span class="grad">Projekt sprechen.</span></h2>
+    <p class="lead">Ein paar Klicks, kein langes Tippen. Danach weiß ich schon, worum es geht.</p>
+    <div class="wiz" id="wiz" aria-live="polite">
+      <div class="wtop"><button class="wback" id="wback" type="button" aria-label="Zurück">‹ Zurück</button><span class="wcount" id="wcount"></span></div>
+      <div class="wprog"><i id="wprog"></i></div>
+      <div class="wstage" id="wstage"></div>
+    </div>
+    <p class="walt">Lieber direkt? <a href="tel:+4915146354276">+49 1514 6354276</a> · <a href="mailto:info@cevtronic.de">info@cevtronic.de</a> · <a href="https://www.instagram.com/cevtronic/" rel="noopener">@cevtronic</a></p>
+    <p class="area">Sailauf · Aschaffenburg · Hösbach · Laufach · Spessart – Remote-Support deutschlandweit</p>
+  </div>
+</section>
+
 </main>
-<footer class="bar">
+
+<footer>
   <img src="assets/logo.svg" width="616" height="140" alt="CevTronic">
+  <small>© 2026 CevTronic · Gökhan Cevrim<br>Loxone ist eine Marke der Loxone Electronics GmbH, UniFi eine Marke der Ubiquiti Inc. CevTronic ist ein unabhängiger Anbieter.</small>
   <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
 </footer>
-<script src="assets/cs.js"></script>
+
+<script src="assets/main.js"></script>
+<script src="assets/bg.js"></script>
+<script src="assets/wiz.js"></script>
+<script src="assets/plan.js"></script>
 </body>
 </html>
