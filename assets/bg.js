@@ -72,7 +72,28 @@
   };
   const sm = x => x * x * (3 - 2 * x);
 
-  function draw(t) {
+  // hinter Texten werden die Bahnen weich ausgeblendet, damit alles gut lesbar bleibt
+  const TXT = document.querySelectorAll(".txt > .eyebrow, .txt > h2, .txt .steps, .hctl, .plan, .retro, .legal, .head > *, .suphead > *, .flow .st, #kontakt .eyebrow, #kontakt h2, #kontakt .lead, .ich, .walt, .area");
+  let boxes = [], boxT = -1;
+  function measure() {
+    boxes = [];
+    for (const e of TXT) {
+      const q = e.getBoundingClientRect();
+      if (q.width && q.height && q.bottom > -40 && q.top < H + 40) boxes.push([q.left, q.top, q.width, q.height]);
+    }
+  }
+  function clearText() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.36)";
+    for (const [x, y, w, h] of boxes) for (let p = 26; p >= 2; p -= 6) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x - p, y - p, w + 2 * p, h + 2 * p, p + 6); else ctx.rect(x - p, y - p, w + 2 * p, h + 2 * p);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function draw(t, moved) {
     const y = scrollY;
     if (y + H < startY) { if (!blank) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); blank = true; } return; }
     blank = false;
@@ -111,6 +132,9 @@
         ctx.beginPath(); ctx.arc(hp[0], hp[1], 4, 0, 6.283); ctx.fill();
       }
     }
+    if (moved || t - boxT > .5) { measure(); boxT = t; }
+    clearText();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, -y * dpr);
     // Sammelpunkt über dem Kontakt
     if (target && target[1] > y - 20 && target[1] < y + H + 20) {
       ctx.lineWidth = 2.4; ctx.strokeStyle = "rgba(34,211,238,.9)"; ctx.fillStyle = "#070B16";
@@ -122,7 +146,7 @@
   function loop(now) {
     const y = scrollY, moved = y !== lastY;
     // Animation mit 30 Bildern/s, beim Scrollen sofort neu zeichnen
-    if (moved || dirty || (!reduced && (frame++ & 1) === 0)) { draw((now - t0) / 1000); lastY = y; dirty = false; }
+    if (moved || dirty || (!reduced && (frame++ & 1) === 0)) { draw((now - t0) / 1000, moved || dirty); lastY = y; dirty = false; }
     requestAnimationFrame(loop);
   }
   let rs = 0;

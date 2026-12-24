@@ -629,3 +629,9 @@ footer nav a{display:inline-block;padding:11px 4px}
 .tcopy em{font-style:normal;color:var(--tx)}
 .tcopy textarea{display:block;width:100%;margin:8px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:#070B16;color:var(--tx);font:inherit;font-size:16px}
 @media (max-width:560px){.termin>p{flex:none}.tcopy{flex:none;flex-direction:column;align-items:stretch}}
+.flow .st b{font-weight:500;color:var(--tx)}
+.erst{margin-top:36px}#ablauf .erst+.legal{margin-top:20px}
+.termin{scroll-margin-top:120px}
+.ich{display:inline-flex;align-items:center;gap:16px;margin-top:30px;text-align:left}
+.ich img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px rgba(34,211,238,.6)}
+.ich p{color:var(--mut);font-size:15px;line-height:1.5}.ich b{display:block;color:var(--tx);font-weight:500;font-size:17px}

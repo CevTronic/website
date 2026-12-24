@@ -84,9 +84,9 @@
     const f = reduced ? 0 : seg(p, .7, .97);   // Flug durch das C
     const fz = 1 + Math.pow(f, 1.6) * 7;
     hmark.style.transform = `translateY(${(1 - m) * off + f * off * .9}px) scale(${(1.12 - .22 * m) * fz})`;
-    hmark.style.opacity = 1 - seg(p, .72, .84);
+    hmark.style.opacity = Math.min(1 - seg(p, .72, .84), 1 - seg(ps, .3, .6));   // ps: auch wer früh scrollt, sieht keine Überlappung
     hero.classList.toggle("flying", f > 0);
-    const out = 1 - seg(p, .66, .74);
+    const out = Math.min(1 - seg(p, .66, .74), 1 - seg(ps, .15, .35));
     const tt = ease(seg(p, .42, .54));
     htitle.style.opacity = tt * out;
     htitle.style.transform = `translateY(${(1 - tt) * 40 - (1 - out) * 60}px)`;
