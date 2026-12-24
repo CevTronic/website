@@ -617,3 +617,10 @@ footer nav a{display:inline-block;padding:11px 4px}
 #ablauf .legal{margin-top:36px}
 @media (max-width:860px){#smarthome .legal{font-size:12px;margin-top:4px}}
 @media (max-height:800px){#smarthome .legal{font-size:12px;margin-top:0}}
+
+/* Termin buchen (Link zu Microsoft Bookings) */
+.termin{max-width:640px;margin:18px auto 0;padding:18px clamp(18px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:16px 24px;border-radius:20px;border:1px solid rgba(148,163,184,.16);background:rgba(11,18,34,.92);text-align:left}
+.termin p{color:var(--mut);font-size:15px;line-height:1.5}
+.termin b{display:block;color:var(--tx);font-weight:500}
+.termin .btn{flex:none;border-color:rgba(34,211,238,.5)}
+@media (max-width:560px){.termin{flex-direction:column;align-items:stretch}.termin .btn{justify-content:center}}
