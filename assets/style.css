@@ -624,3 +624,8 @@ footer nav a{display:inline-block;padding:11px 4px}
 .termin b{display:block;color:var(--tx);font-weight:500}
 .termin .btn{flex:none;border-color:rgba(34,211,238,.5)}
 @media (max-width:560px){.termin{flex-direction:column;align-items:stretch}.termin .btn{justify-content:center}}
+.termin{flex-wrap:wrap}.termin>p{flex:1 1 280px}.termin [hidden],.tcopy[hidden]{display:none}
+.tcopy{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:16px 24px;padding-top:16px;border-top:1px solid rgba(148,163,184,.16)}
+.tcopy em{font-style:normal;color:var(--tx)}
+.tcopy textarea{display:block;width:100%;margin:8px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(148,163,184,.25);background:#070B16;color:var(--tx);font:inherit;font-size:16px}
+@media (max-width:560px){.termin>p{flex:none}.tcopy{flex:none;flex-direction:column;align-items:stretch}}

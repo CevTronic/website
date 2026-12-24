@@ -49,7 +49,39 @@
     return L.join("\n");
   }
 
+  // Terminbuchung: Microsoft Bookings nimmt keine Angaben per Link an, deshalb Kopieren + kurzer Hinweis
+  const tbtn = document.getElementById("tbtn"), tmit = document.getElementById("tmit"), tcopy = document.getElementById("tcopy");
+  function terminReset() {
+    tmit.hidden = !ans.Thema; tbtn.hidden = false; tcopy.hidden = true; tcopy.textContent = "";
+  }
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch { /* Ersatzweg unten */ }
+    const a = document.createElement("textarea");
+    a.value = t; a.style.cssText = "position:fixed;top:0;left:0;opacity:0"; a.readOnly = true;
+    document.body.appendChild(a); a.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { /* bleibt false */ }
+    a.remove();
+    return ok;
+  }
+  tbtn.addEventListener("click", async e => {
+    if (!ans.Thema) return;               // nichts ausgewählt: direkt zum Kalender
+    e.preventDefault();
+    const note = stage.lastElementChild.querySelector("#wnote")?.value.trim();
+    const t = ["Meine Angaben von cevtronic.de:", ...Object.entries(ans).map(([k, v]) => `${k}: ${v}`), ...(note ? [note] : [])].join("\n");
+    const ok = await copyText(t);
+    tcopy.innerHTML = `<p><b>${ok ? "Ihre Angaben sind kopiert ✓" : "Bitte kopieren Sie Ihre Angaben:"}</b>${ok ? "" : `<textarea readonly rows="5" aria-label="Ihre Angaben">${esc(t)}</textarea>`}
+      Wählen Sie im Kalender Ihren Termin und fügen Sie den Text dort bei <em>„Fügen Sie spezielle Wünsche hinzu“</em> ein.</p>
+      <a class="btn pri" href="${tbtn.href}" target="_blank" rel="noopener">Weiter zum Kalender</a>`;
+    tbtn.hidden = true; tmit.hidden = true; tcopy.hidden = false;
+    const f = tcopy.querySelector("textarea");
+    if (f) f.addEventListener("focus", () => f.select());
+    tcopy.querySelector("a").focus({ preventScroll: true });
+    requestAnimationFrame(() => tcopy.scrollIntoView({ block: "center", behavior: "smooth" }));
+  });
+
   function render() {
+    terminReset();
     const step = path[idx], total = ans.Thema ? path.length : 5;
     prog.style.transform = `scaleX(${(idx + 1) / total})`;
     count.textContent = `${idx + 1} / ${total}`;
@@ -65,7 +97,7 @@
           <input id="wname" type="text" autocomplete="name" placeholder="Ihr Name (optional)" aria-label="Ihr Name">
           <textarea id="wnote" rows="2" placeholder="Noch etwas dazu? (optional)" aria-label="Zusätzliche Nachricht"></textarea>
         </div>
-        <p class="wsend-l">Wie möchten Sie die Anfrage senden?</p>
+        <p class="wsend-l" role="status">Wie möchten Sie die Anfrage senden?</p>
         <div class="wsend">
           <a class="btn pri" id="wwa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 0 1-2-2l1-1-1-2z"/></svg>WhatsApp</a>
           <a class="btn" id="wmail" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>E-Mail</a>
@@ -75,7 +107,8 @@
         <p class="wfine">Ihre Angaben gehen nur auf dem Weg an mich, den Sie hier wählen. Die Webseite speichert nichts.</p>`;
       const upd = () => {
         const t = summary(el.querySelector("#wname").value.trim(), el.querySelector("#wnote").value.trim());
-        el.querySelector("#wwa").href = `https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`;
+        // nicht wa.me: dessen Weiterleitung macht aus Emojis unlesbare Zeichen
+        el.querySelector("#wwa").href = `https://api.whatsapp.com/send?phone=${PHONE}&text=${encodeURIComponent(t)}`;
         el.querySelector("#wmail").href = `mailto:${MAIL}?subject=${encodeURIComponent("Anfrage: " + (ans.Thema || "Projekt"))}&body=${encodeURIComponent(t)}`;
       };
       el.addEventListener("input", upd); upd();
@@ -89,6 +122,7 @@
         if (a.classList.contains("go")) { e.preventDefault(); return; }
         a.dataset.label = a.lastChild.textContent;
         a.classList.add("go");
+        el.querySelector(".wsend-l").textContent = a.id === "wwa" ? "Bitte tippen Sie in WhatsApp noch auf Senden." : "Bitte tippen Sie im Mailprogramm noch auf Senden.";
         setTimeout(() => {
           a.classList.add("done"); a.lastChild.textContent = "Geöffnet ✓";
           setTimeout(() => { a.classList.remove("go", "done"); a.lastChild.textContent = a.dataset.label; }, 4000);
