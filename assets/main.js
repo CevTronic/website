@@ -54,6 +54,28 @@
     out.push([(c.left - hlOx) / hlS, (hlH - (cue.offsetHeight + 40) - hlOy) / hlS, (c.right - hlOx) / hlS, 1000]);
     return out;
   }
+  // Licht und Schatten der Platine als ein fertiges Bild, wird nur bei neuer Fenstergröße gezeichnet
+  function schatten(lx, ly) {
+    const cv = $("#schatten"), W = hlW, H = hlH, z = Math.min(1, 1600 / Math.max(W, H));
+    const flaeche = () => { const c = document.createElement("canvas"); c.width = Math.round(W * z); c.height = Math.round(H * z); return c; };
+    const oval = (c, x, y, rx, ry, stops) => {
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(([p, f]) => g.addColorStop(p, f));
+      c.setTransform(z * rx, 0, 0, z * ry, z * x, z * y); c.fillStyle = g; c.fillRect(-x / rx, -y / ry, W / rx, H / ry);
+    };
+    const t = flaeche(), c = t.getContext("2d");
+    if (c.createConicGradient) {                               // Lichtkegel von oben
+      const g = c.createConicGradient(-Math.PI / 2, W / 2, -.08 * H);
+      [[0, 0], [160, 0], [172, .1], [188, .1], [200, 0], [360, 0]].forEach(([w, a]) => g.addColorStop(w / 360, `rgba(120,150,200,${a})`));
+      c.setTransform(z, 0, 0, z, 0, 0); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    }
+    oval(c, W / 2, H / 2, .75 * W, .7 * H, [[0, "rgba(0,0,0,0)"], [.5, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,.35)"]]);
+    c.setTransform(z, 0, 0, z, 0, 0); c.globalCompositeOperation = "destination-in";   // unten weich auslaufen
+    const f = c.createLinearGradient(0, 0, 0, H); f.addColorStop(.55, "#000"); f.addColorStop(.98, "rgba(0,0,0,0)"); c.fillStyle = f; c.fillRect(0, 0, W, H);
+    cv.width = t.width; cv.height = t.height;
+    const s = cv.getContext("2d");
+    oval(s, lx, ly, .72 * W, .9 * H, [[0, "rgba(7,11,22,0)"], [.2, "rgba(7,11,22,0)"], [1, "rgba(7,11,22,.7)"]]);   // zum Rand hin treten die Bahnen zurück
+    s.setTransform(1, 0, 0, 1, 0, 0); s.drawImage(t, 0, 0);
+  }
   function buildTraces() {
     const [m, ...texts] = layout(), id = [m, ...texts].flat().map(v => Math.round(v / 3)).join();
     if (id === built) return;
@@ -98,7 +120,7 @@
     for (const { pts: p, end } of zu) add(p, true, .02 + rnd() * .03, g => [null, end === "pin" ? pad(p[3], p[2], g) : end ? via(p[3], g) : null]);
     buildLive();
     // zum Rand hin dunkler, vom Logo aus gemessen
-    hero.style.setProperty("--lx", `${(cx * hlS + hlOx) / hlW * 100}%`); hero.style.setProperty("--ly", `${(cy * hlS + hlOy) / hlH * 100}%`);
+    schatten(cx * hlS + hlOx, cy * hlS + hlOy);
   }
   const LAND = .92;   // hier ist das Logo in der Kopfzeile angekommen
   const INTRO = .6;   // bis hier baut sich alles automatisch auf
