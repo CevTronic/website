@@ -5,19 +5,18 @@
   if (!cv) return;
   const ctx = cv.getContext("2d");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const COL = { c1: "34,211,238", c2: "167,139,250" };
-  let W = 0, H = 0, dpr = 1, traces = [], startY = 0, fadeEnd = 1, target = null, lastY = -1, dirty = true, blank = false;
+  let W = 0, H = 0, dpr = 1, traces = [], deep = [], startY = 0, target = null, lastY = -1, dirty = true, blank = false, built = "", verlauf = null;
   const top = el => el.getBoundingClientRect().top + scrollY;
   const rng = seed => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
-  function prep(pts, col, i, conv) {
+  function prep(pts, i, conv) {
     const segs = []; let len = 0, y0 = Infinity, y1 = -Infinity;
     for (let k = 1; k < pts.length; k++) {
       const [ax, ay] = pts[k - 1], [bx, by] = pts[k], l = Math.hypot(bx - ax, by - ay);
       segs.push([ax, ay, bx, by, len, l]); len += l;
     }
     for (const [, y] of pts) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    return { pts, segs, len, y0: y0 - 10, y1: y1 + 10, col: COL[col], conv,
+    return { pts, segs, len, y0: y0 - 10, y1: y1 + 10, conv,
       sp: .1 + ((i * 37) % 10) / 60, off: ((i * 53) % 100) / 50 };
   }
 
@@ -27,33 +26,34 @@
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     const hero = document.getElementById("hero"), k = document.getElementById("kontakt");
     if (!hero || !k) return;
-    fadeEnd = Math.max(1, hero.offsetHeight - H);
-    startY = top(hero) + fadeEnd;
+    startY = top(hero) + hero.querySelector(".board").offsetHeight + 6;     // schließt direkt an die Platine der Startseite an
     const ky = top(k) + 40, cx = W / 2;
     target = [cx, ky + 34];
+    const id = [W, H, Math.round(startY), Math.round(ky)].join();
+    dirty = true;
+    if (id === built) return;                       // gleiche Maße: Bahnen bleiben, nichts neu berechnen
+    built = id; stY = -1; verlauf = cevVerlauf(ctx, 0, W, cevFarben.strom);
     const wide = W > 860, g = wide ? 22 : 16, r = rng(11);
     const snap = v => Math.round(v / g) * g;
     traces = [];
-    // frei verteilte Bahnen wie auf der Startseite
-    const per = wide ? 26 : 14;
-    const n = Math.max(0, Math.round((ky - 140 - startY) / H * per));
-    for (let i = 0; i < n; i++) {
-      const y = snap(startY + r() * (ky - 140 - startY)), x = snap(r() * (W + 240) - 120);
-      const L1 = (3 + Math.floor(r() * 12)) * g, b = (1 + Math.floor(r() * 3)) * g, L2 = (3 + Math.floor(r() * 10)) * g;
-      const d = r() < .5 ? -1 : 1, dir = x + L1 / 2 < cx ? 1 : -1;
-      const pts = [[x, y], [x + dir * L1, y], [x + dir * (L1 + b), y + d * b], [x + dir * (L1 + b + L2), y + d * b]];
-      traces.push(prep(pts, r() < .55 ? "c1" : "c2", i, false));
-    }
+    const m = wide ? 16 : 8, low = Math.min(cx - 60, H * .55);
     // am Ende: alles läuft über dem Kontakt in einem Punkt zusammen
-    const m = wide ? 16 : 8;
     for (let i = 0; i < m; i++) {
       const s = i % 2 ? 1 : -1;                     // 1: kommt von links
-      const dy = 40 + r() * Math.min(cx - 60, H * .55);
+      const dy = 40 + (Math.floor(i / 2) + (s > 0 ? .25 : .75)) / (m / 2) * low;   // gleichmäßig gestaffelt
       const y0 = snap(target[1] - dy), dyr = target[1] - y0;
       const sx = s > 0 ? -20 - r() * 60 : W + 20 + r() * 60;
       const pts = [[sx, y0], [cx - s * dyr, y0], [cx, target[1]]];
-      traces.push(prep(pts, i % 3 ? "c1" : "c2", n + i, true));
+      traces.push(prep(pts, i, true));
     }
+    // davor: Bündel wie auf der Startseite
+    const list = cevBahnen({ x0: -40, y0: startY, x1: W + 40, y1: ky - 10, s: wide ? 14 : 11, gap: wide ? 5.5 : 5, mid: [cx, ky], rnd: r, block: traces.map(L => L.pts) });
+    // zweite Lage: läuft dunkler unter den oberen Bahnen durch
+    deep = cevBahnen({ x0: -40, y0: startY, x1: W + 40, y1: ky - 60, s: wide ? 14 : 11, gap: wide ? 10 : 9, mid: [cx, ky], rnd: r, tief: true })
+      .map(({ pts }, i) => prep(pts, i, false));
+    list.forEach(({ pts, pad }, i) => {
+      const L = prep(pts, i, false); L.pad = pad; L.lit = i % 4 === 0; traces.push(L);
+    });
     dirty = true;
   }
 
@@ -73,7 +73,7 @@
   const sm = x => x * x * (3 - 2 * x);
 
   // hinter Texten werden die Bahnen weich ausgeblendet, damit alles gut lesbar bleibt
-  const TXT = document.querySelectorAll(".txt > .eyebrow, .txt > h2, .txt .steps, .hctl, .plan, .retro, .legal, .head > *, .suphead > *, .flow .st, #kontakt .eyebrow, #kontakt h2, #kontakt .lead, .ich, .walt, .area");
+  const TXT = document.querySelectorAll("#words, .txt > .eyebrow, .txt > h2, .txt .steps, .hctl, .plan, .retro, .legal, .head > *, .suphead > *, .flow .st, #kontakt .eyebrow, #kontakt h2, #kontakt .lead, .ich, .walt, .area");
   let boxes = [], boxT = -1;
   function measure() {
     boxes = [];
@@ -93,45 +93,70 @@
     ctx.globalCompositeOperation = "source-over";
   }
 
+  // ruhende Bahnen mit Lötaugen und Anschlussfeldern, je Lage in einem Zug gezeichnet. Zwei Fensterhöhen auf Vorrat,
+  // damit beim Scrollen nur kopiert werden muss
+  const st = document.createElement("canvas"), sx = st.getContext("2d");
+  let stY = -1;
+  function still(y) {
+    stY = y;
+    if (st.width !== cv.width || st.height !== cv.height * 2) { st.width = cv.width; st.height = cv.height * 2; }
+    sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sx.clearRect(0, 0, W, 2 * H + 2);
+    sx.setTransform(dpr, 0, 0, dpr, 0, -y * dpr);
+    sx.lineJoin = "round";
+    sx.strokeStyle = cevVerlauf(sx, 0, W, cevFarben.ruhe);
+    for (const lage of [deep, traces]) {
+      sx.globalAlpha = lage === deep ? .09 : .26;
+      const own = lage.filter(L => L.y1 > y && L.y0 < y + 2 * H);
+      sx.lineWidth = 1.6; sx.lineCap = "round"; sx.beginPath();
+      for (const L of own) {
+        const e = L.pts[L.pts.length - 1];
+        L.pts.forEach((q, i) => i ? sx.lineTo(q[0], q[1]) : sx.moveTo(q[0], q[1]));
+        if (!L.pad) { sx.moveTo(L.pts[0][0] + 3.8, L.pts[0][1]); sx.arc(L.pts[0][0], L.pts[0][1], 3.8, 0, 6.283); }
+        if (!L.conv) { sx.moveTo(e[0] + 3.8, e[1]); sx.arc(e[0], e[1], 3.8, 0, 6.283); }
+      }
+      sx.stroke();
+      sx.lineWidth = 6; sx.lineCap = "butt"; sx.beginPath();
+      for (const L of own) if (L.pad) {
+        const [a0, a1] = L.pts[0], [n0, n1] = L.pts[1], l = L.segs[0][5];
+        sx.moveTo(a0, a1); sx.lineTo(a0 - (n0 - a0) / l * 11, a1 - (n1 - a1) / l * 11);
+      }
+      sx.stroke();
+    }
+  }
+
   function draw(t, moved) {
     const y = scrollY;
     if (y + H < startY) { if (!blank) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); blank = true; } return; }
     blank = false;
-    // blendet ein, während die Bahnen der Startseite ausblenden
-    cv.style.opacity = sm(Math.min(1, Math.max(0, y / fadeEnd))).toFixed(3);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.setTransform(dpr, 0, 0, dpr, 0, -y * dpr);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     const vis = traces.filter(L => L.y1 > y && L.y0 < y + H);
-    // ruhende Bahnen mit Lötaugen
-    ctx.lineWidth = 2;
-    for (const L of vis) {
-      ctx.strokeStyle = `rgba(${L.col},.22)`;
-      ctx.beginPath(); pathPart(L, 0, L.len); ctx.stroke();
-      ctx.beginPath();
-      const [a0, a1] = L.pts[0], [b0, b1] = L.pts[L.pts.length - 1];
-      ctx.moveTo(a0 + 5, a1); ctx.arc(a0, a1, 5, 0, 6.283);
-      if (!L.conv) { ctx.moveTo(b0 + 5, b1); ctx.arc(b0, b1, 5, 0, 6.283); }
-      ctx.stroke();
-    }
+    // ruhende Bahnen kommen fertig gezeichnet aus dem Speicher
+    if (stY < 0 || y < stY || y + H > stY + 2 * H) still(Math.max(0, y - H / 2));
+    ctx.drawImage(st, 0, Math.round((y - stY) * dpr), cv.width, cv.height, 0, y, W, H);
     // leuchtende Abschnitte: bauen sich auf und wieder ab
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = ctx.fillStyle = verlauf;
     for (const L of vis) {
+      if (!L.conv && !L.lit) continue;               // Strom fließt nur auf einzelnen Bahnen
       let a = 0, b = L.len;
       if (!reduced) {
         const ph = (t * L.sp + L.off) % 2;
         if (ph < 1) b = sm(ph) * L.len; else a = sm(ph - 1) * L.len;
       }
       if (b - a < 2) continue;
-      ctx.strokeStyle = `rgba(${L.col},.7)`;
+      ctx.globalAlpha = .7;
       ctx.beginPath(); pathPart(L, a, b); ctx.stroke();
       if (!reduced) {
         const ph = (t * L.sp + L.off) % 2, hp = at(L, ph < 1 ? b : a);
-        ctx.fillStyle = `rgba(${L.col},.95)`;
+        ctx.globalAlpha = .95;
         ctx.beginPath(); ctx.arc(hp[0], hp[1], 4, 0, 6.283); ctx.fill();
       }
     }
+    ctx.globalAlpha = 1;
     if (moved || t - boxT > .5) { measure(); boxT = t; }
     clearText();
     ctx.setTransform(dpr, 0, 0, dpr, 0, -y * dpr);

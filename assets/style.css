@@ -20,10 +20,10 @@ h2.big{font-family:"Inter Display",Inter,sans-serif;font-weight:300;font-size:cl
 
 /* ---------- Navigation ---------- */
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:20px;
-  padding:14px var(--pad);background:rgba(7,11,22,.94);
+  padding:9px var(--pad);background:rgba(7,11,22,.94);
   border-bottom:1px solid rgba(148,163,184,.08);transform:translateY(-100%);opacity:0;transition:transform .5s ease,opacity .5s ease}
 .nav.show{transform:none;opacity:1}
-.nav img{height:26px;width:auto}
+.nav img{height:46px;width:auto;margin-left:-6px}
 .nav ul{display:flex;gap:clamp(14px,2.2vw,30px);list-style:none;font-size:14px;color:var(--mut)}
 .nav ul a{text-decoration:none;transition:color .2s}.nav ul a:hover,.nav ul a.on{color:var(--tx)}
 .nav .cta{font-size:14px;text-decoration:none;padding:8px 16px;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c2));color:#06121c;font-weight:500;white-space:nowrap}
@@ -35,9 +35,9 @@ h2.big{font-family:"Inter Display",Inter,sans-serif;font-weight:300;font-size:cl
 
 /* ---------- Hero ---------- */
 #hero{height:165vh}
-.htraces{position:absolute;inset:0;width:100%;height:100%;will-change:transform;opacity:.32;-webkit-mask-image:radial-gradient(ellipse 36% 44% at 50% 52%,transparent 45%,#000 100%);mask-image:radial-gradient(ellipse 36% 44% at 50% 52%,transparent 45%,#000 100%)}
-.htraces path,.htraces circle{fill:none;stroke-width:2.4}
-.htraces .c1{stroke:var(--c1)}.htraces .c2{stroke:var(--c2)}
+.htraces{position:absolute;inset:0;width:100%;height:100%;will-change:transform;opacity:.32;-webkit-mask-image:radial-gradient(ellipse 72% 90% at var(--lx,50%) var(--ly,37%),#000 20%,rgba(0,0,0,.3) 100%);mask-image:radial-gradient(ellipse 72% 90% at var(--lx,50%) var(--ly,37%),#000 20%,rgba(0,0,0,.3) 100%)}
+.htraces path,.htraces circle{fill:none;stroke-width:2}.htraces .pad{stroke-width:7}.htraces path,.htraces circle{stroke:url(#gbahn)}.htraces .deep{stroke-opacity:.3}.htraces .zu path{stroke-width:2.6}.htraces .zu .pad{stroke-width:7}
+.kglow{opacity:0}
 .htraces .pulse{stroke-width:3.4}
 .light{position:absolute;inset:0;pointer-events:none;
   background:conic-gradient(from 0deg at 50% -8%,transparent 0 160deg,rgba(120,150,200,.10) 172deg 188deg,transparent 200deg 360deg);
@@ -46,7 +46,7 @@ h2.big{font-family:"Inter Display",Inter,sans-serif;font-weight:300;font-size:cl
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.07;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 .hcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px;z-index:3}
-.hmark{width:clamp(170px,32vh,320px);height:auto;transform-origin:50% 66%;overflow:visible;will-change:transform,opacity}
+.hmark{width:clamp(150px,min(39vh,72vw),440px);height:auto;transform-origin:50% 66%;overflow:visible;will-change:transform,opacity}
 .hcenter{will-change:transform}
 .hmark .d{fill:none;stroke-dasharray:1 1;stroke-dashoffset:1}
 
@@ -350,12 +350,12 @@ body{position:relative}
 
 /* Lebende Leiterbahnen + Bits im Start-Hintergrund */
 .hlive{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.2s;will-change:transform,opacity;
-  -webkit-mask-image:radial-gradient(ellipse 36% 44% at 50% 52%,transparent 45%,#000 100%);mask-image:radial-gradient(ellipse 36% 44% at 50% 52%,transparent 45%,#000 100%)}
+  -webkit-mask-image:radial-gradient(ellipse 72% 90% at var(--lx,50%) var(--ly,37%),#000 20%,rgba(0,0,0,.3) 100%);mask-image:radial-gradient(ellipse 72% 90% at var(--lx,50%) var(--ly,37%),#000 20%,rgba(0,0,0,.3) 100%)}
 #hero.lit .hlive{opacity:1}
 
 /* Leiterbahnen im Hintergrund der ganzen Seite */
 .bgtr{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;
-  -webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.28) 30%,rgba(0,0,0,.28) 70%,#000 100%);mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.28) 30%,rgba(0,0,0,.28) 70%,#000 100%)}
+  -webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.5) 30%,rgba(0,0,0,.5) 70%,#000 100%);mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.5) 30%,rgba(0,0,0,.5) 70%,#000 100%)}
 .split,.stmt,#band .row,.section,#kontakt>div,footer{position:relative;z-index:2}
 
 .stick{z-index:2}
@@ -635,3 +635,16 @@ footer nav a{display:inline-block;padding:11px 4px}
 .ich{display:inline-flex;align-items:center;gap:16px;margin-top:30px;text-align:left}
 .ich img{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px rgba(34,211,238,.6)}
 .ich p{color:var(--mut);font-size:15px;line-height:1.5}.ich b{display:block;color:var(--tx);font-weight:500;font-size:17px}
+
+/* Logo der Startseite landet beim Scrollen genau auf dem Logo der Kopfzeile: dort übernimmt die Kopfzeile, der Schriftzug fährt aus */
+.nav.show ~ main .hmark{visibility:hidden}
+.nav img{display:block;clip-path:inset(0);transition:clip-path .55s cubic-bezier(.2,.7,.2,1)}
+.nav:not(.show) img{clip-path:inset(0 79% 0 0);transition:none}
+/* Handy quer: für den Scroll-Hinweis ist kein Platz */
+@media (max-height:430px){.cue{display:none}}
+@media (max-width:560px){.nav img{height:42px}}
+/* Platine der Startseite: scrollt mit der Seite und geht unten ohne Kante in den Hintergrund über */
+.board{position:absolute;inset:0 0 auto 0;height:100vh;height:100svh;overflow:hidden;z-index:1;pointer-events:none}
+.board .light,.board .vignette{-webkit-mask-image:linear-gradient(#000 55%,transparent 98%);mask-image:linear-gradient(#000 55%,transparent 98%)}
+.hcenter{padding-bottom:5vh}
+@media (max-height:800px){.hcenter{padding-bottom:8vh}.cue{bottom:10px;gap:8px}.cue i{height:26px}}

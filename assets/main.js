@@ -24,25 +24,7 @@
   const hero = $("#hero");
   const ht = $("#htraces");
   const traces = [];
-  (() => {
-    // deterministische Leiterbahnen (wie auf der Coming-soon-Seite)
-    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const pick = (a, b, st) => a + Math.floor(rnd() * ((b - a) / st)) * st;
-    for (let i = 0; i < 38; i++) {
-      const y = pick(0, 1000, 24), x = pick(-200, 1600, 24);
-      const L1 = pick(96, 420, 24), d = rnd() < .5 ? -1 : 1, b = pick(24, 96, 24), L2 = pick(72, 360, 24);
-      // Bahnen laufen zur Mitte hin
-      const dir = x + L1 / 2 < 800 ? 1 : -1;
-      const p = [[x, y], [x + dir * L1, y], [x + dir * (L1 + b), y + d * b], [x + dir * (L1 + b + L2), y + d * b]];
-      const dstr = "M" + p.map(q => q.join(" ")).join(" L");
-      const c = rnd() < .55 ? "c1" : "c2";
-      const g = mk("g", { class: c }, ht);
-      const path = mk("path", { d: dstr, pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1 }, g);
-      const c0 = mk("circle", { cx: p[0][0], cy: p[0][1], r: 6, opacity: 0 }, g);
-      const c1 = mk("circle", { cx: p[3][0], cy: p[3][1], r: 6, opacity: 0 }, g);
-      traces.push({ path, c0, c1, pts: p, col: c, delay: rnd() * .09, done: -1 });
-    }
-  })();
+  let deep = null, deepV = -1, grad = null;
   const k = n => $$(".k" + n, $("#hmark"));
   const hk = [k(1), k(2), k(3), k(4), k(5)];
   const kdots = $("#kdots"), kdia = $("#kdia"), hmark = $("#hmark"), htitle = $("#htitle"), hsub = $("#hsub");
@@ -50,18 +32,88 @@
   let intro = 0; const t0 = performance.now();
 
   let powered = false, powerT = 0, heroOff = 0;
-  const measure = () => { heroOff = (htitle.offsetHeight + hsub.offsetHeight + 40) / 2; };
-  const hcenter = $(".hcenter", hero), hlight = $(".light", hero), hvig = $(".vignette", hero);
+  let way = 1;                                                 // so weit scrollt die Startseite, bis der Leitsatz steht
+  const measure = () => { way = Math.max(1, hero.offsetHeight - innerHeight); heroOff = (htitle.offsetHeight + hsub.offsetHeight + 40) / 2; };
+  const hcenter = $(".hcenter", hero);
+
+  // Leiterbahnen der Startseite: das Logo sitzt wie ein Chip in der Mitte, vier Bündel laufen darauf zu.
+  // Alle Maße kommen aus der fertigen Anordnung, damit die Bahnen auf jedem Bildschirm genau am Logo enden.
+  let built = "", logo = [800, 369];
+  const home = { s: .1, x: 0, y: 0, bx: 0, by: 0, w: 0 };      // Ziel des Logos in der Kopfzeile, Ausgangslage bx/by
+  function layout() {
+    const els = [hmark, htitle, hsub], old = els.map(e => e.style.cssText), base = hcenter.getBoundingClientRect();
+    els.forEach(e => e.style.transform = "none");
+    htitle.style.letterSpacing = htitle.style.paddingLeft = ".18em";
+    const box = e => { const b = e.getBoundingClientRect(); return [(b.left - base.left - hlOx) / hlS, (b.top - base.top - hlOy) / hlS, (b.right - base.left - hlOx) / hlS, (b.bottom - base.top - hlOy) / hlS]; };
+    const out = els.map(box);
+    els.forEach((e, i) => e.style.cssText = old[i]);
+    const n = $(".nav img").getBoundingClientRect(), z = n.height / 140, h0 = out[0];   // logo.svg: Bildzeichen 100 von 140 hoch, Rand 20
+    Object.assign(home, { bx: h0[0] * hlS + hlOx, by: h0[1] * hlS + hlOy, w: (h0[2] - h0[0]) * hlS, x: n.left + 20 * z, y: n.top + 20 * z });
+    home.s = 100 * z / home.w;
+    const c = cue.getBoundingClientRect();
+    out.push([(c.left - hlOx) / hlS, (hlH - (cue.offsetHeight + 40) - hlOy) / hlS, (c.right - hlOx) / hlS, 1000]);
+    return out;
+  }
+  function buildTraces() {
+    const [m, ...texts] = layout(), id = [m, ...texts].flat().map(v => Math.round(v / 3)).join();
+    if (id === built) return;
+    built = id; ht.replaceChildren(); traces.length = 0; deepV = -1;
+    const w = m[2] - m[0], cx = (m[0] + m[2]) / 2, cy = m[1] + w * .516, U = w * .009, R = 38.5 * U;   // Endlage: Maßstab 0,9 um 50 % / 66 %
+    logo = [cx, cy];
+    let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const s = Math.min(16, 6.4 * U), four = [-1.5, -.5, .5, 1.5].map(v => v * s), pin = 12, luft = 7;
+    const edge = d => Math.sqrt(R * R - d * d) + luft + pin;
+    // auf das Logo zu: von links und von oben an den Ring, von rechts an die beiden Anschlüsse
+    const zu = [];
+    cevParallel([[-80, cy - 150], [cx - 470, cy - 150], [cx - 320, cy], [cx - R, cy]], four).forEach(p => { p[3][0] = cx - edge(p[3][1] - cy); zu.push({ pts: p, end: "pin" }); });
+    const ty = cy - R - 70;
+    cevParallel([[cx - 170, Math.min(-80, ty - 260)], [cx - 170, ty - 170], [cx, ty], [cx, cy - R]], four).forEach(p => { p[3][1] = cy - edge(p[3][0] - cx); zu.push({ pts: p, end: "pin" }); });
+    for (const o of [-1, 1]) {
+      const y = cy + o * 30 * U, nx = cx + 45.5 * U;
+      cevParallel([[1680, y + o * 130], [cx + 610, y + o * 130], [cx + 480, y], [nx, y]], [0, s, 2 * s]).forEach((p, k) => {
+        if (k) p[3][0] = nx + 26 + k * s * 1.4;
+        zu.push({ pts: p, end: k ? "via" : "" });
+      });
+    }
+    const avoid = [[cx - R - 90, cy - R - 60, cx + 60 * U, cy + R + 60], ...texts.map(b => [b[0] - 60, b[1] - 34, b[2] + 60, b[3] + 34])];
+    // unten endet die Fläche am Bildrand: dort schließt der Hintergrund der übrigen Seite an (bg.js)
+    const area = { x0: -60, y0: -60, x1: 1660, y1: (hlH - hlOy) / hlS - 6, s: 15, mid: logo, rnd, avoid, block: zu.map(z => z.pts) };
+    const bahnen = cevBahnen({ ...area, gap: 5.2 });
+    // zweite Lage: läuft dunkler unter den oberen Bahnen durch
+    const unten = cevBahnen({ ...area, gap: hlW < 700 ? 6 : 10, tief: true, block: [], avoid: hlW < 700 ? avoid.slice(0, 2) : avoid });   // am Handy auch hinter den Zeilen, sonst bliebe die Fläche leer
+    const f1 = v => v.toFixed(1), ring = q => `M${f1(q[0] - 4.4)} ${f1(q[1])}a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0`;
+    const line = p => "M" + p.map(q => q.map(f1).join(" ")).join("L");
+    const pad = (a, b, g) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return mk("path", { class: "pad", d: `M${a[0]} ${a[1]}l${(a[0] - b[0]) / l * pin} ${(a[1] - b[1]) / l * pin}`, opacity: 0 }, g); };
+    const via = (q, g) => mk("circle", { cx: q[0], cy: q[1], r: 4.4, opacity: 0 }, g);
+    grad = mk("linearGradient", { id: "gbahn", gradientUnits: "userSpaceOnUse", x1: -hlOx / hlS, y1: 0, x2: 1600 + hlOx / hlS, y2: 0 }, ht);
+    cevFarben.ruhe.forEach((f, i) => mk("stop", { offset: i / 2, "stop-color": f }, grad));
+    deep = mk("path", { class: "deep", opacity: 0, d: unten.map(({ pts: p }) => line(p) + ring(p[0]) + ring(p[p.length - 1])).join("") }, ht);
+    const add = (p, zum, delay, ends) => {
+      const g = mk("g", zum ? { class: "zu" } : {}, ht);
+      const path = mk("path", { d: line(p), pathLength: 1, "stroke-dasharray": "1 1", "stroke-dashoffset": 1 }, g);
+      const [c0, c1] = ends(g);
+      traces.push({ path, c0, c1, pts: p, zu: zum, delay, done: -1 });
+    };
+    for (const { pts: p, pad: f } of bahnen) add(p, false, Math.abs(p[0][0] - 800) / 800 * .05 + rnd() * .04, g => [f ? pad(p[0], p[1], g) : via(p[0], g), via(p[p.length - 1], g)]);
+    for (const { pts: p, end } of zu) add(p, true, .02 + rnd() * .03, g => [null, end === "pin" ? pad(p[3], p[2], g) : end ? via(p[3], g) : null]);
+    buildLive();
+    // zum Rand hin dunkler, vom Logo aus gemessen
+    hero.style.setProperty("--lx", `${(cx * hlS + hlOx) / hlW * 100}%`); hero.style.setProperty("--ly", `${(cy * hlS + hlOy) / hlH * 100}%`);
+  }
+  const LAND = .92;   // hier ist das Logo in der Kopfzeile angekommen
   const INTRO = .6;   // bis hier baut sich alles automatisch auf
   function heroUpdate(ps) {
     const p = Math.min(1, intro + ps * (1 - INTRO));
     const q = seg(p, 0, .40) * .52;          // Aufbau des Logos
+    const dp = ease(seg(q, .06, .34));
+    if (deep && dp !== deepV) { deepV = dp; deep.setAttribute("opacity", dp); }
     for (const t of traces) {
-      const v = ease(seg(q, t.delay, t.delay + .17));
+      let v = ease(seg(q, t.delay, t.delay + .17));
+      if (t.zu && !reduced) v = Math.min(v, 1 - ease(seg(ps, .02 + t.delay * 1.6, .4 + t.delay * 1.6)));   // löst sich vom Logo aus nach außen auf
       if (v === t.done) continue; t.done = v;     // nur ändern, was sich ändert
       draw(t.path, v);
-      t.c0.setAttribute("opacity", v > 0 ? 1 : 0);
-      t.c1.setAttribute("opacity", v >= 1 ? 1 : 0);
+      if (t.c0) t.c0.setAttribute("opacity", v > 0 ? 1 : 0);
+      if (t.c1) t.c1.setAttribute("opacity", v >= 1 ? 1 : 0);
     }
     hk[0].forEach(e => draw(e, ease(seg(q, .04, .18))));
     kdots.setAttribute("opacity", seg(q, .14, .2) * .55);
@@ -81,24 +133,28 @@
     // Logo rückt nach oben, Titel erscheint
     const m = ease(seg(p, .40, .54));
     const off = heroOff;
-    const f = reduced ? 0 : seg(p, .7, .97);   // Flug durch das C
-    const fz = 1 + Math.pow(f, 1.6) * 7;
-    hmark.style.transform = `translateY(${(1 - m) * off + f * off * .9}px) scale(${(1.12 - .22 * m) * fz})`;
-    hmark.style.opacity = Math.min(1 - seg(p, .72, .84), 1 - seg(ps, .3, .6));   // ps: auch wer früh scrollt, sieht keine Überlappung
-    hero.classList.toggle("flying", f > 0);
-    const out = Math.min(1 - seg(p, .66, .74), 1 - seg(ps, .15, .35));
+    // Die Platine scrollt ganz normal mit der Seite weg, die Bahnen lösen sich vom Logo. Das Logo wird erst größer, dann
+    // in einer Bewegung kleiner und liegt am Ende genau auf dem Logo der Kopfzeile. Oben bleibt es immer im Bild.
+    const y = ps * way, e = reduced ? 0 : ease(seg(ps, .1, LAND)), w = home.w || 1;
+    const auf = reduced ? 0 : .5 - .5 * Math.cos(2 * Math.PI * seg(ps, 0, .6));
+    const s0 = (1.12 - .22 * m) * (1 + .5 * auf * (1 - e)), sc = (s0 * Math.pow(home.s / s0, e) + s0 + (home.s - s0) * e) / 2;
+    const zx = home.x - home.bx - (1 - home.s) * .5 * w, zy = home.y - home.by - (1 - home.s) * .66 * w;
+    // Höhe: folgt erst der Seite und läuft dann weich in die Zielhöhe, nie über den oberen Rand hinaus
+    const frei = Math.max(20, home.by + .66 * w - .52 * w * sc - 12), folgt = reduced ? -y : -frei * (1 - Math.exp(-y / frei));
+    const hoch = (1 - e) * folgt + zy * e;
+    hmark.style.transform = `translate(${zx * e}px,${(1 - e) * (1 - m) * off + hoch}px) scale(${sc})`;
+    hmark.style.opacity = 1;
+    hero.classList.toggle("flying", ps > .02);
+    const out = innerHeight < 480 ? 1 - seg(ps, .06, .28) : 1 - seg(ps, .2, .6);   // Handy quer: weniger Platz, Titel geht früher
     const tt = ease(seg(p, .42, .54));
     htitle.style.opacity = tt * out;
-    htitle.style.transform = `translateY(${(1 - tt) * 40 - (1 - out) * 60}px)`;
+    htitle.style.transform = `translateY(${(1 - tt) * 40 - y}px)`;
     htitle.style.letterSpacing = `${.18 + (1 - tt) * .3}em`; htitle.style.paddingLeft = `${.18 + (1 - tt) * .3}em`;
     const st = seg(p, .5, .6);
-    hsub.style.opacity = st * out; hsub.style.transform = `translateY(${(1 - st) * 20 - (1 - out) * 40}px)`;
-    ht.style.transform = f > 0 ? `scale(${1 + f * f * 2.5})` : "";
-    ht.style.opacity = f > 0 ? (.5 * (1 - f)).toFixed(3) : "";
-    hlight.style.opacity = hvig.style.opacity = (1 - f).toFixed(3);
-    hlv.style.transform = ht.style.transform; hlv.style.opacity = f > 0 ? (1 - f).toFixed(3) : "";
+    hsub.style.opacity = st * out; hsub.style.transform = `translateY(${(1 - st) * 20 - y}px)`;
+    const f = seg(ps, 0, .5);                                  // Mausbewegung klingt beim Scrollen aus
     hcenter.style.transform = `translate(${mouse.x * -10 * (1 - f)}px,${mouse.y * -8 * (1 - f)}px)`;
-    ht.style.translate = hlv.style.translate = `${mouse.x * 14}px ${mouse.y * 10}px`;
+    ht.style.translate = hlv.style.translate = `${mouse.x * -10 * (1 - f)}px ${mouse.y * -8 * (1 - f)}px`;   // bewegt sich mit dem Logo
     const cueO = intro >= INTRO ? 1 - seg(ps, .02, .15) : 0;
     cue.style.opacity = cueO; cue.style.visibility = cueO > .02 ? "visible" : "hidden";
   }
@@ -114,12 +170,22 @@
 
   /* ================= Lebende Leiterbahnen (Canvas) ================= */
   const hlv = $("#hlive"), hctx = hlv.getContext("2d");
-  let hlW = 0, hlH = 0, hlS = 1, hlOx = 0, hlOy = 0, hlOn = false;
-  const live = traces.map((t, i) => {
-    const segs = []; let len = 0;
-    for (let k = 1; k < t.pts.length; k++) { const [x1, y1] = t.pts[k - 1], [x2, y2] = t.pts[k]; const l = Math.hypot(x2 - x1, y2 - y1); segs.push([x1, y1, x2, y2, len, l]); len += l; }
-    return { segs, len, col: t.col === "c1" ? "34,211,238" : "167,139,250", sp: .12 + ((i * 37) % 10) / 55, off: ((i * 53) % 100) / 50 };
-  });
+  let hlW = 0, hlH = 0, hlS = 1, hlOx = 0, hlOy = 0, hlOn = false, hlG = null;
+  let live = [], feed = [], feedI = -1, feedT = 0;
+  const kglow = $("#kglow");
+  function buildLive() {
+    const prep = (t, i) => {
+      const segs = []; let len = 0;
+      for (let k = 1; k < t.pts.length; k++) { const [x1, y1] = t.pts[k - 1], [x2, y2] = t.pts[k]; const l = Math.hypot(x2 - x1, y2 - y1); segs.push([x1, y1, x2, y2, len, l]); len += l; }
+      return { segs, len, sp: .12 + ((i * 37) % 10) / 55, off: ((i * 53) % 100) / 50 };
+    };
+    live = traces.filter((t, i) => !t.zu && i % 7 === 0).map(prep);   // Strom fließt nur auf einzelnen Bahnen
+    // Bahnen, auf denen ein Lichtpunkt zum Logo wandert (nur die, die dort auch ankommen), ab dem sichtbaren Rand
+    const l = -hlOx / hlS - 20, o = -hlOy / hlS - 20;
+    feed = traces.filter((t, i, a) => t.zu && t.c1?.nodeName !== "circle").map(prep);
+    for (const L of feed) { L.d0 = 0; for (let d = 0; d < L.len; d += 10) { const [x, y] = at(L, d); if (x > l && x < 1600 - l && y > o && y < 1000 - o) { L.d0 = d; break; } } }
+    feedT = 0;
+  }
   const at = (L, d) => { for (const [x1, y1, x2, y2, s0, l] of L.segs) if (d <= s0 + l) { const u = (d - s0) / l; return [x1 + (x2 - x1) * u, y1 + (y2 - y1) * u]; } const z = L.segs[L.segs.length - 1]; return [z[2], z[3]]; };
   function sizeLive() {
     const r = Math.min(devicePixelRatio || 1, 1.5);
@@ -127,17 +193,21 @@
     hlv.width = Math.round(hlW * r); hlv.height = Math.round(hlH * r);
     hctx.setTransform(r, 0, 0, r, 0, 0);
     hlS = Math.max(hlW / 1600, hlH / 1000); hlOx = (hlW - 1600 * hlS) / 2; hlOy = (hlH - 1000 * hlS) / 2;
+    const l = -hlOx / hlS;                                    // Verlauf passt sich dem sichtbaren Ausschnitt an (Handy)
+    hlG = cevVerlauf(hctx, l, 1600 - l, cevFarben.strom);
+    buildTraces();
   }
   function drawLive(t) {
     const c = hctx; c.clearRect(0, 0, hlW, hlH);
     c.save(); c.translate(hlOx, hlOy); c.scale(hlS, hlS);
     c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = 3;
+    c.strokeStyle = c.fillStyle = hlG;
     for (const L of live) {   // baut sich auf und wieder ab, hin und her
       const ph = (t * L.sp + L.off) % 2, e = x => x * x * (3 - 2 * x);
       let a = 0, b = 0;
       if (ph < 1) b = e(ph) * L.len; else { a = e(ph - 1) * L.len; b = L.len; }
       if (b - a < 2) continue;
-      c.strokeStyle = `rgba(${L.col},.75)`; c.beginPath();
+      c.globalAlpha = .75; c.beginPath();
       let started = false;
       for (const [x1, y1, x2, y2, s0, l] of L.segs) {
         const s1 = s0 + l; if (s1 < a || s0 > b) continue;
@@ -147,9 +217,33 @@
       }
       c.stroke();
       const hp = at(L, ph < 1 ? b : a);   // leuchtender Kopf
-      c.fillStyle = `rgba(${L.col},.9)`; c.beginPath(); c.arc(hp[0], hp[1], 4.5, 0, 6.283); c.fill();
+      c.globalAlpha = .9; c.beginPath(); c.arc(hp[0], hp[1], 4.5, 0, 6.283); c.fill();
     }
+    drawFeed(c, t);
     c.restore();
+  }
+  // ab und zu wandert ein Lichtpunkt zum Logo; kommt er an, leuchtet es kurz leicht auf
+  const PAUSE = 2.6, TEMPO = 330, SCHWEIF = 170;
+  function drawFeed(c, t) {
+    if (!feed.length || hero.classList.contains("flying")) return;
+    if (!feedT) feedT = t + .8;
+    if (t < feedT) return;
+    if (feedI < 0) feedI = 0;
+    const L = feed[(feedI * 5 + 1) % feed.length], dur = Math.max(1.3, (L.len - L.d0) / TEMPO), u = (t - feedT) / dur;
+    const d = L.d0 + (L.len - L.d0) * Math.min(1, u) + SCHWEIF * Math.max(0, u - 1) * dur * 2.4, head = Math.min(L.len, d);
+    if (u >= 1 && !L.da) {
+      L.da = true;
+      if (kglow.animate && !hero.classList.contains("flying")) kglow.animate([{ opacity: 0 }, { opacity: 1, offset: .22 }, { opacity: 0 }], { duration: 1500, easing: "ease-out" });
+    }
+    if (d - SCHWEIF >= L.len) { L.da = false; feedI++; feedT = t + PAUSE; return; }
+    for (let k = 0; k < 8; k++) {                              // Schweif, nach hinten schwächer
+      const a = Math.max(L.d0, d - SCHWEIF * (k + 1) / 8), b = Math.min(L.len, d - SCHWEIF * k / 8);
+      if (b <= a) continue;
+      c.globalAlpha = .95 * (1 - k / 8); c.beginPath(); c.moveTo(...at(L, a));
+      for (const [, , x2, y2, s0, l] of L.segs) if (s0 + l > a && s0 + l < b) c.lineTo(x2, y2);
+      c.lineTo(...at(L, b)); c.stroke();
+    }
+    if (u < 1) { const h = at(L, head); c.globalAlpha = 1; c.beginPath(); c.arc(h[0], h[1], 5.5, 0, 6.283); c.fill(); }
   }
 
   /* ================= STATEMENT ================= */
@@ -336,7 +430,7 @@
   const navLinks = $$(".nav ul a");
   const sections = navLinks.map(a => $(a.getAttribute("href")));
   function navUpdate(heroBottom, tops, flowTop) {
-    nav.classList.toggle("show", heroBottom < innerHeight * 1.02);
+    nav.classList.toggle("show", heroBottom < innerHeight + way * (1 - LAND) - 1);
     let cur = -1; tops.forEach((t, i) => { if (t < innerHeight * .5) cur = i; });
     if (flowTop < innerHeight * .5) cur = -1;   // Ablauf und Kontakt haben keinen Menüpunkt
     navLinks.forEach((a, i) => a.classList.toggle("on", i === cur));
@@ -455,7 +549,7 @@
     // 2) … dann schreiben (kein Layout-Neuberechnen zwischendurch)
     rects.forEach((r, i) => {
       const total = r.height - innerHeight;
-      const p = reduced ? 1 : total <= 0 ? 0 : clamp(-r.top / total);
+      const p = reduced && i ? 1 : total <= 0 ? 0 : clamp(-r.top / total);
       const mouseDep = i === 0;
       if (p === last[i] && !(mouseDep && mouseMoved)) return;
       if ((r.bottom < -innerHeight || r.top > 2 * innerHeight) && last[i] !== -1) return;
@@ -495,7 +589,7 @@
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener("scroll", req, { passive: true });
   let rsT = 0;
-  addEventListener("resize", () => { measure(); last.fill(-1); req(); clearTimeout(rsT); rsT = setTimeout(() => { sizeLive(); buildSpine(); req(); }, 200); });
+  addEventListener("resize", () => { measure(); last.fill(-1); req(); clearTimeout(rsT); rsT = setTimeout(() => { sizeLive(); buildSpine(); last.fill(-1); req(); }, 200); });
 
   function loopHouse() {
     cone.style.opacity = houseP > .65 && houseP < 1.36 ? .7 : 0;
@@ -526,7 +620,7 @@
   sizeLive();
   buildSpine();
   update();
-  document.fonts && document.fonts.ready.then(() => { measure(); buildSpine(); last.fill(-1); req(); });
+  document.fonts && document.fonts.ready.then(() => { measure(); sizeLive(); buildSpine(); last.fill(-1); req(); });
   addEventListener("load", () => { buildSpine(); req(); });
   requestAnimationFrame(loop);
 })();
