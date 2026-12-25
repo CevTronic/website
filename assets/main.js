@@ -426,6 +426,10 @@
   }), { threshold: .18 });
   $$(".rv").forEach(e => io.observe(e));
 
+  /* ================= Handy-Leiste: im Kontaktbereich ausblenden, dort stehen dieselben Wege ================= */
+  new IntersectionObserver(es => es.forEach(e => $("#mbar").classList.toggle("off", e.isIntersecting || e.boundingClientRect.top < 0)),
+    { rootMargin: "0px 0px -25% 0px" }).observe($("#kontakt"));
+
   /* ================= Navigation ================= */
   const navLinks = $$(".nav ul a");
   const sections = navLinks.map(a => $(a.getAttribute("href")));

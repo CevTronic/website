@@ -648,3 +648,29 @@ footer nav a{display:inline-block;padding:11px 4px}
 .board .light,.board .vignette{-webkit-mask-image:linear-gradient(#000 55%,transparent 98%);mask-image:linear-gradient(#000 55%,transparent 98%)}
 .hcenter{padding-bottom:5vh}
 @media (max-height:800px){.hcenter{padding-bottom:8vh}.cue{bottom:10px;gap:8px}.cue i{height:26px}}
+
+/* Wunschplan-Übersicht */
+.wplan{width:min(560px,calc(100vw - 28px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid rgba(148,163,184,.25);border-radius:22px;background:#0B1222;color:var(--tx);overscroll-behavior:contain}
+.wplan[open]{display:flex;flex-direction:column}
+.wplan::backdrop{background:rgba(3,6,14,.82)}
+.wphead{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 10px 22px}
+.wphead h3{font-weight:500;font-size:19px}
+.wpx{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mut);font:300 30px/1 Inter,sans-serif;cursor:pointer}.wpx:hover{color:var(--tx)}
+.wpbild{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#070B16}.wplan img{display:block;width:100%;height:auto}
+.wpgo{display:flex;flex-wrap:wrap;gap:10px;padding:16px 22px 8px}
+.wpgo .btn{flex:1 1 180px;justify-content:center;min-height:48px;background-color:transparent;color:var(--tx);font:inherit;font-size:16px;cursor:pointer}.wpgo .btn.pri{color:#06121c;font-weight:500}
+.wpnote{min-height:1.5em;padding:0 22px 14px;color:var(--mut);font-size:14px;text-align:center}
+.wplan :focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+
+/* Kontakt-Leiste am Handy */
+.mbar{display:none}
+@media (max-width:700px) and (min-height:481px){
+  .mbar{--h:58px;position:fixed;inset:auto 0 0 0;z-index:45;display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);background:#0B1222;border-top:1px solid rgba(148,163,184,.22);transform:translateY(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),visibility .35s}
+  .nav.show ~ .mbar:not(.off){transform:none;visibility:visible}
+  .mbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:var(--h);font-size:13px;text-decoration:none;color:var(--tx)}
+  .mbar svg{width:21px;height:21px;fill:none;stroke:var(--c1);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .mbar a:active{background:rgba(34,211,238,.12)}
+  .split{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+@media (max-width:700px) and (max-height:740px){.planning .retro{display:none}#smarthome.planning .legal{margin-top:8px}}
+@media (prefers-reduced-motion:reduce){.mbar{transition:none}}

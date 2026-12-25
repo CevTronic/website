@@ -137,7 +137,7 @@
           <div class="plrooms" id="plrooms" role="group" aria-label="Raum wählen"></div>
           <p class="plq" id="plq"></p>
           <div class="plwish" id="plwish" role="group" aria-labelledby="plq"></div>
-          <div class="plgo"><button class="btn pri" id="plgo" type="button" disabled>Mit diesem Plan anfragen</button><p class="plsum" id="plsum" aria-live="polite"></p></div>
+          <div class="plgo"><button class="btn pri" id="plgo" type="button" disabled>Wunschplan ansehen</button><p class="plsum" id="plsum" aria-live="polite"></p></div>
         </div>
         <p class="retro">Kein Umbau geplant? <a href="#wiz" data-topic="Smarthome" data-wish="Nachrüsten per Funk">Nachrüsten per Funk</a></p>
         <p class="legal">Elektroinstallationen führt ein eingetragener Fachbetrieb aus.</p>
@@ -442,11 +442,24 @@
 
 </main>
 
+<dialog class="wplan" id="wplan" aria-labelledby="wpt">
+  <div class="wphead"><h3 id="wpt">Ihr Wunschplan</h3><button type="button" class="wpx" id="wpx" aria-label="Schließen">×</button></div>
+  <div class="wpbild" tabindex="0" aria-label="Übersicht"><img id="wpimg" alt=""></div>
+  <div class="wpgo"><button type="button" class="btn pri" id="wpask">Damit anfragen</button><button type="button" class="btn" id="wpsave">Als Bild speichern</button></div>
+  <p class="wpnote" id="wpnote" role="status"></p>
+</dialog>
+
 <footer>
   <img src="assets/logo.svg" width="616" height="140" alt="CevTronic">
   <small>© 2026 CevTronic · Gökhan Cevrim<br>Loxone ist eine Marke der Loxone Electronics GmbH, UniFi eine Marke der Ubiquiti Inc. CevTronic ist ein unabhängiger Anbieter.</small>
   <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
 </footer>
+
+<nav class="mbar" id="mbar" aria-label="Direkter Kontakt">
+  <a href="tel:+4915146354276"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>Anrufen</a>
+  <a href="https://api.whatsapp.com/send?phone=4915146354276&amp;text=Hallo%20G%C3%B6khan%2C%20ich%20habe%20eine%20Frage%3A%20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 0 1-2-2l1-1-1-2z"/></svg>WhatsApp</a>
+  <a href="https://bookings.cloud.microsoft/owa/calendar/CevTronic1@cevtronic.de/bookings/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M9 15l2.2 2.2L15.5 13"/></svg>Termin</a>
+</nav>
 
 <script src="assets/bahnen.js"></script>
 <script src="assets/main.js"></script>
