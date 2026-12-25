@@ -5,7 +5,9 @@
   if (!cv) return;
   const ctx = cv.getContext("2d");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0, dpr = 1, traces = [], deep = [], startY = 0, target = null, lastY = -1, dirty = true, blank = false, built = "", verlauf = null;
+  // Die Fläche ist etwas höher als das Fenster und scrollt ganz normal mit der Seite. So muss nicht bei jedem
+  // Scrollschritt neu gezeichnet werden, und die Bahnen bleiben ruhig unter den Texten liegen.
+  let W = 0, H = 0, CH = 0, rand = 0, oben = 0, docH = 0, dpr = 1, traces = [], deep = [], startY = 0, target = null, lastY = -1, dirty = true, blank = false, built = "", verlauf = null;
   const top = el => el.getBoundingClientRect().top + scrollY;
   const rng = seed => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
@@ -20,10 +22,21 @@
       sp: .1 + ((i * 37) % 10) / 60, off: ((i * 53) % 100) / 50 };
   }
 
+  // Farbverlauf wie im Logo, zur Seitenmitte hin halb so kräftig, damit die Texte frei stehen
+  function mitte(c, farben) {
+    const g = c.createLinearGradient(0, 0, W, 0), rgb = farben.map(f => [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16)));
+    for (const [p, a] of [[0, 1], [.15, .75], [.3, .5], [.5, .5], [.7, .5], [.85, .75], [1, 1]]) {
+      const u = p * 2, k = Math.min(1, Math.floor(u)), v = u - k;
+      g.addColorStop(p, `rgba(${rgb[k].map((x, i) => Math.round(x + (rgb[k + 1][i] - x) * v))},${a})`);
+    }
+    return g;
+  }
+
   function build() {
-    dpr = Math.min(devicePixelRatio || 1, 1.5);
     W = innerWidth; H = innerHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    rand = Math.round(Math.min(220, H * .18)); CH = H + 2 * rand; docH = document.documentElement.scrollHeight;
+    dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(4.5e6 / (W * CH)));   // sehr große Bildschirme: Rechenzeit begrenzen
+    cv.width = Math.round(W * dpr); cv.height = Math.round(CH * dpr); cv.style.height = CH + "px";
     const hero = document.getElementById("hero"), k = document.getElementById("kontakt");
     if (!hero || !k) return;
     startY = top(hero) + hero.querySelector(".board").offsetHeight + 6;     // schließt direkt an die Platine der Startseite an
@@ -32,7 +45,7 @@
     const id = [W, H, Math.round(startY), Math.round(ky)].join();
     dirty = true;
     if (id === built) return;                       // gleiche Maße: Bahnen bleiben, nichts neu berechnen
-    built = id; stY = -1; verlauf = cevVerlauf(ctx, 0, W, cevFarben.strom);
+    built = id; stY = -1; verlauf = mitte(ctx, cevFarben.strom);
     const wide = W > 860, g = wide ? 22 : 16, r = rng(11);
     const snap = v => Math.round(v / g) * g;
     traces = [];
@@ -79,7 +92,7 @@
     boxes = [];
     for (const e of TXT) {
       const q = e.getBoundingClientRect();
-      if (q.width && q.height && q.bottom > -40 && q.top < H + 40) boxes.push([q.left, q.top, q.width, q.height]);
+      if (q.width && q.height && q.bottom > -40 && q.top < H + 40) boxes.push([q.left, q.top + scrollY - oben, q.width, q.height]);
     }
   }
   function clearText() {
@@ -101,13 +114,13 @@
     stY = y;
     if (st.width !== cv.width || st.height !== cv.height * 2) { st.width = cv.width; st.height = cv.height * 2; }
     sx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sx.clearRect(0, 0, W, 2 * H + 2);
+    sx.clearRect(0, 0, W, 2 * CH + 2);
     sx.setTransform(dpr, 0, 0, dpr, 0, -y * dpr);
     sx.lineJoin = "round";
-    sx.strokeStyle = cevVerlauf(sx, 0, W, cevFarben.ruhe);
+    sx.strokeStyle = mitte(sx, cevFarben.ruhe);
     for (const lage of [deep, traces]) {
       sx.globalAlpha = lage === deep ? .09 : .26;
-      const own = lage.filter(L => L.y1 > y && L.y0 < y + 2 * H);
+      const own = lage.filter(L => L.y1 > y && L.y0 < y + 2 * CH);
       sx.lineWidth = 1.6; sx.lineCap = "round"; sx.beginPath();
       for (const L of own) {
         const e = L.pts[L.pts.length - 1];
@@ -126,17 +139,18 @@
   }
 
   function draw(t, moved) {
-    const y = scrollY;
-    if (y + H < startY) { if (!blank) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); blank = true; } return; }
+    if (scrollY + H < startY) { if (!blank) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, CH); blank = true; } return; }
     blank = false;
+    const y = oben = Math.max(0, Math.min(docH - CH, Math.round(scrollY) - rand));
+    cv.style.transform = `translateY(${y}px)`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, CH);
     ctx.setTransform(dpr, 0, 0, dpr, 0, -y * dpr);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    const vis = traces.filter(L => L.y1 > y && L.y0 < y + H);
+    const vis = traces.filter(L => L.y1 > y && L.y0 < y + CH);
     // ruhende Bahnen kommen fertig gezeichnet aus dem Speicher
-    if (stY < 0 || y < stY || y + H > stY + 2 * H) still(Math.max(0, y - H / 2));
-    ctx.drawImage(st, 0, Math.round((y - stY) * dpr), cv.width, cv.height, 0, y, W, H);
+    if (stY < 0 || y < stY || y + CH > stY + 2 * CH) still(Math.max(0, y - CH / 2));
+    ctx.drawImage(st, 0, Math.round((y - stY) * dpr), cv.width, cv.height, 0, y, W, CH);
     // leuchtende Abschnitte: bauen sich auf und wieder ab
     ctx.lineWidth = 2.2;
     ctx.strokeStyle = ctx.fillStyle = verlauf;
@@ -157,11 +171,11 @@
       }
     }
     ctx.globalAlpha = 1;
-    if (moved || t - boxT > .5) { measure(); boxT = t; }
+    if (moved || t - boxT > .5) { measure(); if (t - boxT > .5) docH = document.documentElement.scrollHeight; boxT = t; }
     clearText();
     ctx.setTransform(dpr, 0, 0, dpr, 0, -y * dpr);
     // Sammelpunkt über dem Kontakt
-    if (target && target[1] > y - 20 && target[1] < y + H + 20) {
+    if (target && target[1] > y - 20 && target[1] < y + CH + 20) {
       ctx.lineWidth = 2.4; ctx.strokeStyle = "rgba(34,211,238,.9)"; ctx.fillStyle = "#070B16";
       ctx.beginPath(); ctx.arc(target[0], target[1], 7, 0, 6.283); ctx.fill(); ctx.stroke();
     }
@@ -170,8 +184,9 @@
   let t0 = performance.now(), frame = 0;
   function loop(now) {
     const y = scrollY, moved = y !== lastY;
-    // Animation mit 30 Bildern/s, beim Scrollen sofort neu zeichnen
-    if (moved || dirty || (!reduced && (frame++ & 1) === 0)) { draw((now - t0) / 1000, moved || dirty); lastY = y; dirty = false; }
+    const raus = moved && (blank || y < oben || y + H > oben + CH) && y + H >= startY;     // Vorrat aufgebraucht: sofort nachzeichnen
+    // sonst genügen 30 Bilder/s
+    if (raus || dirty || ((frame++ & 1) === 0 && (moved || !reduced))) { draw((now - t0) / 1000, moved || dirty); lastY = y; dirty = false; }
     requestAnimationFrame(loop);
   }
   let rs = 0;

@@ -102,14 +102,72 @@
   }
   const LAND = .92;   // hier ist das Logo in der Kopfzeile angekommen
   const INTRO = .6;   // bis hier baut sich alles automatisch auf
+  // Flug des Logos in die Kopfzeile: fertige Bilder in vier Größen, die nur verschoben und skaliert werden.
+  // Ein SVG müsste der Browser in jeder Größe neu zeichnen, das ruckelt auf großen Bildschirmen.
+  const hfly = $("#hfly"), stufen = [];
+  let fertig = false, ziel = 0, flug = 0, flugT = 0, flugId = "";
+  function flugBilder() {
+    const px = Math.min(1400, Math.ceil(home.w * 1.36 * Math.min(devicePixelRatio || 1, 2))), id = px + "/" + Math.round(home.w);
+    if (reduced || !home.w || id === flugId) return;
+    flugId = id; hfly.replaceChildren(); stufen.length = 0;
+    for (let n = 0; n < 4; n++) {
+      const c = document.createElement("canvas"), g = c.getContext("2d"), z = Math.max(8, Math.round(px / 2 ** n));
+      c.width = c.height = z; c.style.width = c.style.height = home.w + "px"; g.scale(z / 100, z / 100);
+      const zug = (sel, col, w) => {
+        g.strokeStyle = col; g.lineWidth = w;
+        $$(sel, hmark).forEach(e => {
+          if (e.tagName !== "circle") { g.stroke(new Path2D(e.getAttribute("d"))); return; }
+          g.beginPath(); g.arc(+e.getAttribute("cx"), +e.getAttribute("cy"), +e.getAttribute("r"), 0, 6.2832); g.stroke();
+        });
+      };
+      g.lineCap = g.lineJoin = "round";
+      g.save(); g.beginPath(); g.arc(50, 50, 27, 0, 6.2832); g.clip(); g.globalAlpha = .55; zug(".k1", "#22D3EE", 1.4); g.restore();
+      g.globalAlpha = .55; g.fillStyle = "#22D3EE"; $$("circle", kdots).forEach(e => { g.beginPath(); g.arc(+e.getAttribute("cx"), +e.getAttribute("cy"), 1.7, 0, 6.2832); g.fill(); }); g.globalAlpha = 1;
+      const ring = g.createLinearGradient(16, 16, 74, 84); ring.addColorStop(0, "#22D3EE"); ring.addColorStop(1, "#A78BFA");
+      zug(".k2", ring, 9); zug(".k3", "#E2E8F0", 3); zug(".k4", "#E2E8F0", 3); zug(".k5", "#E2E8F0", 6);
+      g.translate(50, 56); g.rotate(Math.PI / 4); g.translate(-50, -56);
+      const r = g.createLinearGradient(46.5, 52.5, 53.5, 59.5); r.addColorStop(0, "#22D3EE"); r.addColorStop(1, "#A78BFA");
+      g.fillStyle = r; g.beginPath(); if (g.roundRect) g.roundRect(46.5, 52.5, 7, 7, 1.2); else g.rect(46.5, 52.5, 7, 7); g.fill();
+      hfly.append(c); stufen.push([c, z]);
+    }
+  }
+  // Lage des Logos bei Scrollstand ps: erst größer, dann in einer Bewegung kleiner bis genau auf das Logo der Kopfzeile
+  function lage(ps, m) {
+    const y = ps * way, e = reduced ? 0 : ease(seg(ps, .1, LAND)), w = home.w || 1;
+    const auf = reduced ? 0 : .5 - .5 * Math.cos(2 * Math.PI * seg(ps, 0, .6));
+    const s0 = (1.12 - .22 * m) * (1 + .5 * auf * (1 - e)), sc = (s0 * Math.pow(home.s / s0, e) + s0 + (home.s - s0) * e) / 2;
+    const zx = home.x - home.bx - (1 - home.s) * .5 * w, zy = home.y - home.by - (1 - home.s) * .66 * w;
+    // Höhe: folgt erst der Seite und läuft dann weich in die Zielhöhe, nie über den oberen Rand hinaus
+    const frei = Math.max(20, home.by + .66 * w - .52 * w * sc - 12), folgt = reduced ? -y : -frei * (1 - Math.exp(-y / frei));
+    return [zx * e, (1 - e) * (1 - m) * heroOff + (1 - e) * folgt + zy * e, sc];
+  }
+  // läuft dem Scrollen einen Hauch weich hinterher, damit einzelne Scrollschritte nicht als Sprung zu sehen sind
+  function flugSchritt(now) {
+    if (flug !== ziel) {
+      const dt = Math.min(50, now - flugT);
+      flug += (ziel - flug) * (1 - Math.exp(-dt / 45));
+      if (Math.abs(ziel - flug) < .0006) flug = ziel;
+      landen();
+    }
+    flugT = now;
+    const an = fertig && !reduced && (flug > 0 || ziel > 0);
+    hero.classList.toggle("fliegt", an);
+    if (!an) return;
+    const [x, y, sc] = lage(flug, 1), f = 1 - seg(ziel, 0, .5), soll = sc * home.w * Math.min(devicePixelRatio || 1, 2);
+    let n = 0; while (n < 3 && stufen[n + 1][1] >= soll) n++;
+    stufen.forEach(([c], i) => { const o = i === n ? "1" : "0"; if (c.style.opacity !== o) c.style.opacity = o; });
+    stufen[n][0].style.transform = `translate(${home.bx + x + mouse.x * -10 * f}px,${home.by + y + mouse.y * -8 * f}px) scale(${sc})`;
+  }
   function heroUpdate(ps) {
+    ziel = ps;
+    if (!fertig && intro >= INTRO && !reduced) { fertig = true; flug = ps; hero.classList.add("fertig"); }
     const p = Math.min(1, intro + ps * (1 - INTRO));
     const q = seg(p, 0, .40) * .52;          // Aufbau des Logos
     const dp = ease(seg(q, .06, .34));
     if (deep && dp !== deepV) { deepV = dp; deep.setAttribute("opacity", dp); }
     for (const t of traces) {
       let v = ease(seg(q, t.delay, t.delay + .17));
-      if (t.zu && !reduced) v = Math.min(v, 1 - ease(seg(ps, .02 + t.delay * 1.6, .4 + t.delay * 1.6)));   // löst sich vom Logo aus nach außen auf
+      if (t.zu && !reduced && !fertig) v = Math.min(v, 1 - ease(seg(ps, .02 + t.delay * 1.6, .4 + t.delay * 1.6)));   // löst sich vom Logo aus nach außen auf
       if (v === t.done) continue; t.done = v;     // nur ändern, was sich ändert
       draw(t.path, v);
       if (t.c0) t.c0.setAttribute("opacity", v > 0 ? 1 : 0);
@@ -132,26 +190,17 @@
     if (reduced) hero.classList.add("lit");
     // Logo rückt nach oben, Titel erscheint
     const m = ease(seg(p, .40, .54));
-    const off = heroOff;
-    // Die Platine scrollt ganz normal mit der Seite weg, die Bahnen lösen sich vom Logo. Das Logo wird erst größer, dann
-    // in einer Bewegung kleiner und liegt am Ende genau auf dem Logo der Kopfzeile. Oben bleibt es immer im Bild.
-    const y = ps * way, e = reduced ? 0 : ease(seg(ps, .1, LAND)), w = home.w || 1;
-    const auf = reduced ? 0 : .5 - .5 * Math.cos(2 * Math.PI * seg(ps, 0, .6));
-    const s0 = (1.12 - .22 * m) * (1 + .5 * auf * (1 - e)), sc = (s0 * Math.pow(home.s / s0, e) + s0 + (home.s - s0) * e) / 2;
-    const zx = home.x - home.bx - (1 - home.s) * .5 * w, zy = home.y - home.by - (1 - home.s) * .66 * w;
-    // Höhe: folgt erst der Seite und läuft dann weich in die Zielhöhe, nie über den oberen Rand hinaus
-    const frei = Math.max(20, home.by + .66 * w - .52 * w * sc - 12), folgt = reduced ? -y : -frei * (1 - Math.exp(-y / frei));
-    const hoch = (1 - e) * folgt + zy * e;
-    hmark.style.transform = `translate(${zx * e}px,${(1 - e) * (1 - m) * off + hoch}px) scale(${sc})`;
-    hmark.style.opacity = 1;
+    // Platine und Texte scrollen ganz normal mit der Seite weg, nur das Logo bleibt im Bild und wandert (flugSchritt).
+    // Solange der Aufbau noch läuft, übernimmt das SVG die Bewegung selbst.
+    if (!fertig || ps === 0) { const [x, y, sc] = lage(ps, m); hmark.style.transform = `translate(${x}px,${y + ps * way}px) scale(${sc})`; }
     hero.classList.toggle("flying", ps > .02);
     const out = innerHeight < 480 ? 1 - seg(ps, .06, .28) : 1 - seg(ps, .2, .6);   // Handy quer: weniger Platz, Titel geht früher
     const tt = ease(seg(p, .42, .54));
     htitle.style.opacity = tt * out;
-    htitle.style.transform = `translateY(${(1 - tt) * 40 - y}px)`;
+    htitle.style.transform = `translateY(${(1 - tt) * 40}px)`;
     htitle.style.letterSpacing = `${.18 + (1 - tt) * .3}em`; htitle.style.paddingLeft = `${.18 + (1 - tt) * .3}em`;
     const st = seg(p, .5, .6);
-    hsub.style.opacity = st * out; hsub.style.transform = `translateY(${(1 - st) * 20 - y}px)`;
+    hsub.style.opacity = st * out; hsub.style.transform = `translateY(${(1 - st) * 20}px)`;
     const f = seg(ps, 0, .5);                                  // Mausbewegung klingt beim Scrollen aus
     hcenter.style.transform = `translate(${mouse.x * -10 * (1 - f)}px,${mouse.y * -8 * (1 - f)}px)`;
     ht.style.translate = hlv.style.translate = `${mouse.x * -10 * (1 - f)}px ${mouse.y * -8 * (1 - f)}px`;   // bewegt sich mit dem Logo
@@ -171,7 +220,7 @@
   /* ================= Lebende Leiterbahnen (Canvas) ================= */
   const hlv = $("#hlive"), hctx = hlv.getContext("2d");
   let hlW = 0, hlH = 0, hlS = 1, hlOx = 0, hlOy = 0, hlOn = false, hlG = null;
-  let live = [], feed = [], feedI = -1, feedT = 0;
+  let live = [], feed = [], zuL = [], hlR = null, feedI = -1, feedT = 0;
   const kglow = $("#kglow");
   function buildLive() {
     const prep = (t, i) => {
@@ -184,24 +233,41 @@
     const l = -hlOx / hlS - 20, o = -hlOy / hlS - 20;
     feed = traces.filter((t, i, a) => t.zu && t.c1?.nodeName !== "circle").map(prep);
     for (const L of feed) { L.d0 = 0; for (let d = 0; d < L.len; d += 10) { const [x, y] = at(L, d); if (x > l && x < 1600 - l && y > o && y < 1000 - o) { L.d0 = d; break; } } }
+    zuL = traces.filter(t => t.zu).map((t, i) => Object.assign(prep(t, i), { delay: t.delay, end: !t.c1 ? "" : t.c1.nodeName === "circle" ? "via" : "pin" }));
     feedT = 0;
   }
   const at = (L, d) => { for (const [x1, y1, x2, y2, s0, l] of L.segs) if (d <= s0 + l) { const u = (d - s0) / l; return [x1 + (x2 - x1) * u, y1 + (y2 - y1) * u]; } const z = L.segs[L.segs.length - 1]; return [z[2], z[3]]; };
   function sizeLive() {
-    const r = Math.min(devicePixelRatio || 1, 1.5);
     hlW = hlv.clientWidth; hlH = hlv.clientHeight;
+    const r = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(4.5e6 / (hlW * hlH)));   // sehr große Bildschirme: Rechenzeit begrenzen
     hlv.width = Math.round(hlW * r); hlv.height = Math.round(hlH * r);
     hctx.setTransform(r, 0, 0, r, 0, 0);
     hlS = Math.max(hlW / 1600, hlH / 1000); hlOx = (hlW - 1600 * hlS) / 2; hlOy = (hlH - 1000 * hlS) / 2;
     const l = -hlOx / hlS;                                    // Verlauf passt sich dem sichtbaren Ausschnitt an (Handy)
-    hlG = cevVerlauf(hctx, l, 1600 - l, cevFarben.strom);
-    buildTraces();
+    hlG = cevVerlauf(hctx, l, 1600 - l, cevFarben.strom); hlR = cevVerlauf(hctx, l, 1600 - l, cevFarben.ruhe);
+    buildTraces(); flugBilder();
+  }
+  // Bahnen zum Logo: lösen sich beim Scrollen vom Logo aus nach außen auf
+  function drawZu(c) {
+    c.globalAlpha = .5; c.strokeStyle = hlR;
+    for (const L of zuL) {
+      const v = 1 - ease(seg(ziel, .02 + L.delay * 1.6, .4 + L.delay * 1.6)), b = v * L.len; if (v <= 0) continue;
+      c.lineCap = "butt"; c.lineWidth = 2.6; c.beginPath(); c.moveTo(L.segs[0][0], L.segs[0][1]);
+      for (const [x1, y1, x2, y2, s0, l] of L.segs) { if (s0 >= b) break; const u = Math.min(1, (b - s0) / l); c.lineTo(x1 + (x2 - x1) * u, y1 + (y2 - y1) * u); }
+      c.stroke();
+      if (v < 1 || !L.end) continue;
+      const [x1, y1, x2, y2, , l] = L.segs[L.segs.length - 1]; c.beginPath();
+      if (L.end === "via") { c.lineWidth = 2; c.arc(x2, y2, 4.4, 0, 6.283); }
+      else { c.lineWidth = 7; c.moveTo(x2, y2); c.lineTo(x2 + (x2 - x1) / l * 12, y2 + (y2 - y1) / l * 12); }
+      c.stroke();
+    }
   }
   function drawLive(t) {
     const c = hctx; c.clearRect(0, 0, hlW, hlH);
     c.save(); c.translate(hlOx, hlOy); c.scale(hlS, hlS);
     c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = 3;
-    c.strokeStyle = c.fillStyle = hlG;
+    if (fertig) drawZu(c);
+    c.lineCap = "round"; c.lineWidth = 3; c.strokeStyle = c.fillStyle = hlG;
     for (const L of live) {   // baut sich auf und wieder ab, hin und her
       const ph = (t * L.sp + L.off) % 2, e = x => x * x * (3 - 2 * x);
       let a = 0, b = 0;
@@ -433,8 +499,11 @@
   /* ================= Navigation ================= */
   const navLinks = $$(".nav ul a");
   const sections = navLinks.map(a => $(a.getAttribute("href")));
+  // die Kopfzeile übernimmt erst, wenn das Logo wirklich dort angekommen ist
+  let vorbei = false;
+  function landen() { nav.classList.toggle("show", vorbei && (!fertig || reduced || flug >= LAND)); }
   function navUpdate(heroBottom, tops, flowTop) {
-    nav.classList.toggle("show", heroBottom < innerHeight + way * (1 - LAND) - 1);
+    vorbei = heroBottom < innerHeight + way * (1 - LAND) - 1; landen();
     let cur = -1; tops.forEach((t, i) => { if (t < innerHeight * .5) cur = i; });
     if (flowTop < innerHeight * .5) cur = -1;   // Ablauf und Kontakt haben keinen Menüpunkt
     navLinks.forEach((a, i) => a.classList.toggle("on", i === cur));
@@ -561,6 +630,7 @@
     });
     autoCheck(auto.house, rects[2]); autoCheck(auto.net, rects[3]);
     heroVis = rects[0].bottom > 0;
+    if (!heroVis) { ziel = 1; flug = 1; landen(); }
     if (heroVis && powered && !looping && !reduced) { looping = true; requestAnimationFrame(loop); }
     houseVis = rects[2].bottom > 0 && rects[2].top < innerHeight;
     if (houseVis) loopHouse();
@@ -599,11 +669,15 @@
     cone.style.opacity = houseP > .65 && houseP < 1.36 ? .7 : 0;
   }
   // laufende Effekte: Intro und Datenpakete (nur solange sichtbar)
-  let looping = true, frame = 0;
+  let looping = true, frame = 0, bild = 0;
   let heroVis = true;
   function loop(now) {
     let playing = false;
-    if (heroVis && powered && !reduced) { drawLive((now - t0) / 1000); playing = true; }
+    if (heroVis && powered && !reduced) {
+      if (flug === ziel || (bild++ & 1)) drawLive((now - t0) / 1000);      // während das Logo fliegt, genügen 30 Bilder/s
+      playing = true;
+    }
+    flugSchritt(now);
     for (const a of [auto.house, auto.net]) {
       if (a.start && a.t < a.end) { a.t = Math.min(a.end, Math.max(0, (now - a.start) / a.dur)); a.fn(a.t); playing = true; if (a === auto.house) loopHouse(); }
     }

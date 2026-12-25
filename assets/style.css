@@ -354,8 +354,7 @@ body{position:relative}
 #hero.lit .hlive{opacity:1}
 
 /* Leiterbahnen im Hintergrund der ganzen Seite */
-.bgtr{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;
-  -webkit-mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.5) 30%,rgba(0,0,0,.5) 70%,#000 100%);mask-image:linear-gradient(90deg,#000 0,rgba(0,0,0,.5) 30%,rgba(0,0,0,.5) 70%,#000 100%)}
+.bgtr{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;will-change:transform}
 .split,.stmt,#band .row,.section,#kontakt>div,footer{position:relative;z-index:2}
 
 .stick{z-index:2}
@@ -637,7 +636,9 @@ footer nav a{display:inline-block;padding:11px 4px}
 .ich p{color:var(--mut);font-size:15px;line-height:1.5}.ich b{display:block;color:var(--tx);font-weight:500;font-size:17px}
 
 /* Logo der Startseite landet beim Scrollen genau auf dem Logo der Kopfzeile: dort übernimmt die Kopfzeile, der Schriftzug fährt aus */
-.nav.show ~ main .hmark{visibility:hidden}
+.nav.show ~ main :is(.hmark,.hfly),#hero.fliegt .hmark,#hero:not(.fliegt) .hfly{visibility:hidden}
+.hfly{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}.hfly canvas{position:absolute;left:0;top:0;opacity:0;transform-origin:50% 66%;will-change:transform,opacity}
+#hero.fertig .htraces .zu{display:none}
 .nav img{display:block;clip-path:inset(0);transition:clip-path .55s cubic-bezier(.2,.7,.2,1)}
 .nav:not(.show) img{clip-path:inset(0 79% 0 0);transition:none}
 /* Handy quer: für den Scroll-Hinweis ist kein Platz */
