@@ -4,7 +4,7 @@
   if (!W) return;
   const stage = W.querySelector("#wstage"), back = W.querySelector("#wback"),
         prog = W.querySelector("#wprog"), count = W.querySelector("#wcount");
-  const PHONE = "4915146354276", MAIL = "info@cevtronic.de";
+  const PHONE = "4915146354276", MAIL = "anfrage@cevtronic.de";
   const I = {
     home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
     auto: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
